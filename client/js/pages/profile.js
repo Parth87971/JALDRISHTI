@@ -199,7 +199,7 @@ async function initProfilePage() {
   passwordForm?.addEventListener('submit', handlePasswordSubmit);
   qs('#jd-profile-logout-btn')?.addEventListener('click', async (event) => {
     event.currentTarget.disabled = true;
-    await logoutUser('/login.html');
+    await logoutUser('/index.html');
   });
 }
 

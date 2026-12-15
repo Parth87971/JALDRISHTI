@@ -89,7 +89,7 @@ function renderAuthActions(container, user, activeKey) {
   const logoutBtn = qs('#jd-nav-logout-btn', container);
   logoutBtn?.addEventListener('click', async () => {
     logoutBtn.disabled = true;
-    await logoutUser(user.role === 'admin' ? '/admin/login.html' : '/login.html');
+    await logoutUser('/index.html');
   });
 }
 
@@ -152,4 +152,10 @@ export function initNavbar(activeKey = 'home') {
   if (typeof window.axios !== 'undefined' && getCurrentUser() === undefined) {
     fetchCurrentUser();
   }
+
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted && typeof window.axios !== 'undefined') {
+      fetchCurrentUser({ force: true });
+    }
+  });
 }

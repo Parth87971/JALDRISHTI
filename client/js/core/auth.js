@@ -4,6 +4,21 @@ import { setUnauthorizedHandler } from './api.js';
 let currentUser = undefined;
 let inFlightUserRequest = null;
 const listeners = new Set();
+let authChannel = null;
+
+try {
+  if (typeof BroadcastChannel !== 'undefined') {
+    authChannel = new BroadcastChannel('jd_auth');
+    authChannel.addEventListener('message', (event) => {
+      if (event?.data?.type === 'logout' && currentUser !== null) {
+        currentUser = null;
+        notifyListeners();
+      }
+    });
+  }
+} catch {
+  // Ignore if BroadcastChannel is unavailable
+}
 
 function notifyListeners() {
   for (const listener of listeners) {
@@ -87,13 +102,18 @@ export async function fetchCurrentUser({ force = false } = {}) {
 
 /**
  * Log out on the server (clearing the HttpOnly cookie), clear memory state, and redirect.
- * @param {string} [redirectTo='/login.html']
+ * @param {string} [redirectTo='/index.html']
  */
-export async function logoutUser(redirectTo = '/login.html') {
+export async function logoutUser(redirectTo = '/index.html') {
   try {
     await authService.logout();
   } finally {
     clearAuthState();
-    window.location.href = redirectTo;
+    try {
+      authChannel?.postMessage({ type: 'logout' });
+    } catch {
+      // Ignore BroadcastChannel errors
+    }
+    window.location.replace(redirectTo);
   }
 }

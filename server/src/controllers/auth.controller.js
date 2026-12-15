@@ -20,10 +20,12 @@ export const login = asyncHandler(async (req, res) => {
 });
 
 export const logout = asyncHandler(async (_req, res) => {
+  res.set('Cache-Control', 'no-store');
   res.clearCookie(AUTH_COOKIE_NAME, getAuthCookieBaseOptions());
   return sendSuccess(res, { message: 'Logged out successfully' });
 });
 
 export const getMe = asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
   return sendSuccess(res, { user: req.user });
 });

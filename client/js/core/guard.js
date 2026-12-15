@@ -52,6 +52,31 @@ export async function requireAuthGuard({ roles } = {}) {
     return null;
   }
 
+  // Strictly block bfcache restoration or multi-tab access after sign-out
+  window.addEventListener('pageshow', async (event) => {
+    if (!event.persisted) return;
+    document.body?.classList.add('d-none');
+    const freshUser = await fetchCurrentUser({ force: true });
+    if (!freshUser || (Array.isArray(roles) && roles.length > 0 && !roles.includes(freshUser.role))) {
+      window.location.replace('/index.html');
+      return;
+    }
+    document.body?.classList.remove('d-none');
+  });
+
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      const channel = new BroadcastChannel('jd_auth');
+      channel.addEventListener('message', (event) => {
+        if (event?.data?.type === 'logout') {
+          window.location.replace('/index.html');
+        }
+      });
+    }
+  } catch {
+    // Ignore BroadcastChannel errors
+  }
+
   return user;
 }
 
@@ -59,7 +84,7 @@ export async function requireAuthGuard({ roles } = {}) {
  * Redirect already-authenticated users away from guest-only pages (login/register).
  */
 export async function redirectIfAuthenticated() {
-  const user = await fetchCurrentUser();
+  const user = await fetchCurrentUser({ force: true });
   if (!user) return null;
 
   const defaultHome = user.role === 'admin' ? '/admin/index.html' : '/dashboard.html';

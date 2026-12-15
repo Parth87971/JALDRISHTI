@@ -173,7 +173,7 @@ export function initAdminShell({
       const btn = qs(selector, topbarMount);
       btn?.addEventListener('click', async () => {
         btn.disabled = true;
-        await logoutUser('/admin/login.html');
+        await logoutUser('/index.html');
       });
     });
   }
