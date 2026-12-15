@@ -38,7 +38,6 @@ uploadRouter.get(
       allowed_formats: allowedFormats,
       eager,
       folder,
-      max_file_size: MAX_IMAGE_SIZE_BYTES,
       timestamp,
     };
     const toSign = `${Object.keys(params)

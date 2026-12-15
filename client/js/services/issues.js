@@ -62,7 +62,6 @@ export async function uploadToCloudinary(file, sig, onProgress) {
   formData.append('folder', sig.folder);
   formData.append('eager', sig.eager);
   formData.append('allowed_formats', sig.allowedFormats);
-  formData.append('max_file_size', sig.maxFileSize);
 
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
