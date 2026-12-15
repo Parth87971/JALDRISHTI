@@ -873,7 +873,85 @@
 
 .jd-chart-trends-wrap {
   position: relative;
-  height: 280px;
+  height: 290px;
+}
+
+.jd-chart-wards-wrap {
+  position: relative;
+  height: 275px;
+}
+
+.jd-pipeline-svg {
+  display: block;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--jd-surface-subtle);
+}
+
+.jd-ward-progress {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 72px;
+  width: 100%;
+  height: 7px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background-color: #e2e8f0;
+}
+
+.jd-ward-progress::-webkit-progress-bar {
+  background-color: #e2e8f0;
+  border-radius: 999px;
+}
+
+.jd-ward-progress::-webkit-progress-value {
+  border-radius: 999px;
+}
+
+.jd-ward-progress::-moz-progress-bar {
+  border-radius: 999px;
+}
+
+.jd-ward-progress-success::-webkit-progress-value {
+  background-color: #10b981;
+}
+.jd-ward-progress-success::-moz-progress-bar {
+  background-color: #10b981;
+}
+
+.jd-ward-progress-primary::-webkit-progress-value {
+  background-color: #2563eb;
+}
+.jd-ward-progress-primary::-moz-progress-bar {
+  background-color: #2563eb;
+}
+
+.jd-ward-progress-warning::-webkit-progress-value {
+  background-color: #f59e0b;
+}
+.jd-ward-progress-warning::-moz-progress-bar {
+  background-color: #f59e0b;
+}
+
+.jd-urgent-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.15rem;
+  border-bottom: 1px solid var(--jd-border);
+  transition: background-color 0.15s ease;
+}
+
+.jd-urgent-row:last-child {
+  border-bottom: 0;
+}
+
+.jd-urgent-row:hover {
+  background-color: var(--jd-surface-subtle);
 }
 
 .jd-insight-card {

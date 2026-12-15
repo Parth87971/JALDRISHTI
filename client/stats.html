@@ -6,7 +6,7 @@
     <title>Water Service Analytics – JalDrishti</title>
     <meta
       name="description"
-      content="Public statistics and trends for JalDrishti water service complaints."
+      content="Municipal operations intelligence, SLA resolution speed, and ward bottleneck analytics for JalDrishti."
     />
     <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -37,11 +37,26 @@
     <div id="jd-admin-topbar-mount"></div>
     <main id="main-content" class="jd-main">
       <div class="jd-container">
-        <header class="jd-page-heading">
-          <div class="jd-section-label mb-2">Public service data</div>
-          <h1 class="h3 mb-2">Water service analytics</h1>
-          <p>Review complaint volumes, resolution performance, and ward-level trends.</p>
+        <header class="jd-page-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+          <div>
+            <div class="jd-section-label mb-2">Municipal operations intelligence</div>
+            <h1 class="h3 mb-2">Water service analytics</h1>
+            <p class="mb-0">
+              Monitor SLA turnaround speed, ward repair workloads, priority backlog, and monthly resolution velocity.
+            </p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" id="jd-export-csv-btn" class="jd-btn jd-btn-outline jd-btn-sm" disabled>
+              <i class="bi bi-download" aria-hidden="true"></i>
+              <span>Export Ward CSV</span>
+            </button>
+            <a href="/admin/map.html" class="jd-btn jd-btn-primary jd-btn-sm">
+              <i class="bi bi-map" aria-hidden="true"></i>
+              <span>Operations Map</span>
+            </a>
+          </div>
         </header>
+
         <div
           id="jd-analytics-error"
           class="alert alert-danger d-none"
@@ -57,158 +72,195 @@
             Retry
           </button>
         </div>
+
         <div id="jd-analytics-loading" class="jd-card p-4" role="status" aria-live="polite">
           <span class="jd-skeleton jd-skeleton-md w-50 d-block mb-3"></span>
           <span class="jd-skeleton jd-skeleton-md w-100 d-block"></span>
           <span class="visually-hidden">Loading analytics…</span>
         </div>
+
         <div id="jd-analytics-content" class="d-none">
-          <section class="row g-3 mb-4" aria-label="Complaint summary">
-            <div class="col-6 col-md-4 col-xl-2">
+          <section class="row g-3 mb-4" aria-label="Operational KPI summary">
+            <div class="col-sm-6 col-xl-3">
               <article class="jd-summary-card jd-kpi-accent-primary">
                 <div class="d-flex align-items-center justify-content-between mb-1">
-                  <span class="jd-section-label">Total</span>
+                  <span class="jd-section-label">Total Logged Reports</span>
                   <i class="bi bi-collection text-primary" aria-hidden="true"></i>
                 </div>
                 <div id="jd-analytics-total" class="jd-kpi-value">—</div>
+                <div id="jd-analytics-total-meta" class="jd-text-xs jd-text-muted">—</div>
               </article>
             </div>
-            <div class="col-6 col-md-4 col-xl-2">
-              <article class="jd-summary-card jd-kpi-accent-neutral">
-                <div class="d-flex align-items-center justify-content-between mb-1">
-                  <span class="jd-section-label">Pending</span>
-                  <i class="bi bi-hourglass-split text-secondary" aria-hidden="true"></i>
-                </div>
-                <div id="jd-analytics-pending" class="jd-kpi-value">—</div>
-              </article>
-            </div>
-            <div class="col-6 col-md-4 col-xl-2">
+            <div class="col-sm-6 col-xl-3">
               <article class="jd-summary-card jd-kpi-accent-info">
                 <div class="d-flex align-items-center justify-content-between mb-1">
-                  <span class="jd-section-label">In progress</span>
-                  <i class="bi bi-arrow-repeat text-primary" aria-hidden="true"></i>
+                  <span class="jd-section-label">Active Backlog</span>
+                  <i class="bi bi-hourglass-split text-warning" aria-hidden="true"></i>
                 </div>
-                <div id="jd-analytics-progress" class="jd-kpi-value">—</div>
+                <div id="jd-analytics-backlog" class="jd-kpi-value">—</div>
+                <div id="jd-analytics-backlog-meta" class="jd-text-xs jd-text-muted">—</div>
               </article>
             </div>
-            <div class="col-6 col-md-4 col-xl-2">
+            <div class="col-sm-6 col-xl-3">
               <article class="jd-summary-card jd-kpi-accent-success">
                 <div class="d-flex align-items-center justify-content-between mb-1">
-                  <span class="jd-section-label">Resolved</span>
+                  <span class="jd-section-label">Resolution Rate</span>
                   <i class="bi bi-check2-circle text-success" aria-hidden="true"></i>
                 </div>
-                <div id="jd-analytics-resolved" class="jd-kpi-value">—</div>
-              </article>
-            </div>
-            <div class="col-6 col-md-4 col-xl-2">
-              <article class="jd-summary-card jd-kpi-accent-primary">
-                <div class="d-flex align-items-center justify-content-between mb-1">
-                  <span class="jd-section-label">Resolution</span>
-                  <i class="bi bi-graph-up-arrow text-primary" aria-hidden="true"></i>
-                </div>
                 <div id="jd-analytics-rate" class="jd-kpi-value">—</div>
+                <div id="jd-analytics-rate-meta" class="jd-text-xs jd-text-muted">—</div>
               </article>
             </div>
-            <div class="col-6 col-md-4 col-xl-2">
+            <div class="col-sm-6 col-xl-3">
               <article class="jd-summary-card jd-kpi-accent-neutral">
                 <div class="d-flex align-items-center justify-content-between mb-1">
-                  <span class="jd-section-label">Avg time</span>
+                  <span class="jd-section-label">Avg Turnaround</span>
                   <i class="bi bi-clock-history text-secondary" aria-hidden="true"></i>
                 </div>
-                <div id="jd-analytics-time" class="jd-kpi-value jd-kpi-value-sm">—</div>
+                <div id="jd-analytics-time" class="jd-kpi-value">—</div>
+                <div id="jd-analytics-time-meta" class="jd-text-xs jd-text-muted">—</div>
               </article>
             </div>
           </section>
-          <section class="row g-4 mb-4" aria-label="Complaint breakdown charts">
+
+          <section class="row g-4 mb-4" aria-label="Trend and priority mix">
+            <div class="col-lg-8">
+              <article class="jd-card h-100">
+                <div class="jd-card-header">
+                  <div>
+                    <h2 id="jd-trends-heading" class="jd-card-title">Monthly Intake vs. Resolution</h2>
+                    <p class="jd-text-xs jd-text-muted mb-0">
+                      Reported complaints compared with resolved closures (IST calendar months)
+                    </p>
+                  </div>
+                  <form id="jd-trends-form" class="d-flex align-items-center gap-2">
+                    <label for="jd-trends-months" class="visually-hidden">Timeframe</label>
+                    <select id="jd-trends-months" class="form-select form-select-sm">
+                      <option value="6">Last 6 months</option>
+                      <option value="12">Last 12 months</option>
+                      <option value="24">Last 24 months</option>
+                    </select>
+                  </form>
+                </div>
+                <div id="jd-chart-trends" class="jd-card-body jd-chart-trends-wrap"></div>
+              </article>
+            </div>
+
+            <div class="col-lg-4">
+              <article class="jd-card h-100 d-flex flex-column">
+                <div class="jd-card-header">
+                  <div>
+                    <h2 class="jd-card-title">Severity &amp; SLA Health</h2>
+                    <p class="jd-text-xs jd-text-muted mb-0">Urgency distribution across reports</p>
+                  </div>
+                </div>
+                <div id="jd-chart-severity" class="jd-card-body jd-chart-canvas-wrap flex-grow-1"></div>
+                <div class="px-4 pb-3 pt-2 border-top d-flex justify-content-between align-items-center jd-text-xs">
+                  <span class="jd-text-muted">Open high-severity: <strong id="jd-sla-high-open" class="text-danger">—</strong></span>
+                  <span class="jd-text-muted">Aging &gt;7d: <strong id="jd-sla-aging" class="text-dark">—</strong></span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="row g-4 mb-4" aria-label="Ward and category analytics">
+            <div class="col-lg-6">
+              <article class="jd-card h-100">
+                <div class="jd-card-header">
+                  <div>
+                    <h2 class="jd-card-title">Ward Load &amp; Bottleneck Comparison</h2>
+                    <p class="jd-text-xs jd-text-muted mb-0">
+                      Resolved vs. in-progress vs. pending workload across municipal wards
+                    </p>
+                  </div>
+                </div>
+                <div id="jd-chart-wards" class="jd-card-body jd-chart-wards-wrap"></div>
+              </article>
+            </div>
+
+            <div class="col-lg-6">
+              <article class="jd-card h-100 d-flex flex-column">
+                <div class="jd-card-header">
+                  <div>
+                    <h2 class="jd-card-title">Issues by Infrastructure Category</h2>
+                    <p class="jd-text-xs jd-text-muted mb-0">
+                      Breakdown by leakage, contamination, shortage, and flooding
+                    </p>
+                  </div>
+                </div>
+                <div id="jd-chart-category" class="jd-card-body jd-chart-canvas-wrap flex-grow-1"></div>
+                <div class="px-4 pb-3 pt-2 border-top">
+                  <div class="d-flex justify-content-between jd-text-xs jd-text-muted mb-1">
+                    <span>Pipeline Stage Split</span>
+                    <span id="jd-pipeline-summary">—</span>
+                  </div>
+                  <div id="jd-pipeline-bar"></div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="row g-4 mb-4" aria-label="Priority attention queue and insights">
+            <div class="col-lg-7">
+              <article class="jd-card h-100">
+                <div class="jd-card-header">
+                  <div>
+                    <h2 class="jd-card-title">Priority Attention Queue</h2>
+                    <p class="jd-text-xs jd-text-muted mb-0">
+                      Unresolved complaints ranked by severity and oldest open duration
+                    </p>
+                  </div>
+                  <a href="/admin/complaints.html" class="jd-btn jd-btn-ghost jd-btn-sm">
+                    <span>All complaints</span>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                  </a>
+                </div>
+                <div id="jd-urgent-queue" class="jd-card-body p-0"></div>
+              </article>
+            </div>
+
             <div class="col-lg-5">
-              <article class="jd-card h-100">
-                <div class="jd-card-header">
-                  <div>
-                    <h2 class="jd-card-title">Issues by category</h2>
-                    <p class="jd-text-xs jd-text-muted mb-0">Distribution across water infrastructure types</p>
-                  </div>
+              <div class="row g-3 h-100" id="jd-analytics-insights" aria-label="Operational insights">
+                <div class="col-12">
+                  <article class="jd-insight-card">
+                    <div class="jd-section-label mb-1">Primary issue driver</div>
+                    <div id="jd-insight-top-category" class="fw-semibold">—</div>
+                    <div id="jd-insight-top-category-meta" class="jd-text-xs jd-text-muted">—</div>
+                  </article>
                 </div>
-                <div id="jd-chart-category" class="jd-card-body jd-chart-canvas-wrap"></div>
-              </article>
-            </div>
-            <div class="col-sm-6 col-lg-3">
-              <article class="jd-card h-100">
-                <div class="jd-card-header">
-                  <div>
-                    <h2 class="jd-card-title">By severity</h2>
-                    <p class="jd-text-xs jd-text-muted mb-0">Urgency mix</p>
-                  </div>
+                <div class="col-12">
+                  <article class="jd-insight-card">
+                    <div class="jd-section-label mb-1">Highest-backlog ward</div>
+                    <div id="jd-insight-top-ward" class="fw-semibold">—</div>
+                    <div id="jd-insight-top-ward-meta" class="jd-text-xs jd-text-muted">—</div>
+                  </article>
                 </div>
-                <div id="jd-chart-severity" class="jd-card-body jd-chart-canvas-wrap"></div>
-              </article>
-            </div>
-            <div class="col-sm-6 col-lg-4">
-              <article class="jd-card h-100">
-                <div class="jd-card-header">
-                  <div>
-                    <h2 class="jd-card-title">By status</h2>
-                    <p class="jd-text-xs jd-text-muted mb-0">Resolution pipeline</p>
-                  </div>
+                <div class="col-12">
+                  <article class="jd-insight-card">
+                    <div class="jd-section-label mb-1">Top resolving ward</div>
+                    <div id="jd-insight-best-ward" class="fw-semibold">—</div>
+                    <div id="jd-insight-best-ward-meta" class="jd-text-xs jd-text-muted">—</div>
+                  </article>
                 </div>
-                <div id="jd-chart-status" class="jd-card-body jd-chart-canvas-wrap"></div>
-              </article>
-            </div>
-          </section>
-          <section class="jd-card mb-4" aria-labelledby="jd-trends-heading">
-            <div class="jd-card-header">
-              <div>
-                <h2 id="jd-trends-heading" class="jd-card-title">Monthly trends</h2>
-                <p class="jd-text-xs jd-text-muted mb-0">
-                  Reported vs. resolved complaints (Asia/Kolkata calendar months)
-                </p>
+                <div class="col-12">
+                  <article class="jd-insight-card">
+                    <div class="jd-section-label mb-1">Evidence &amp; citizen priority</div>
+                    <div id="jd-insight-evidence" class="fw-semibold">—</div>
+                    <div id="jd-insight-evidence-meta" class="jd-text-xs jd-text-muted">—</div>
+                  </article>
+                </div>
               </div>
-              <form id="jd-trends-form" class="d-flex align-items-end gap-2">
-                <div>
-                  <label for="jd-trends-months" class="form-label jd-text-xs mb-1">Months</label
-                  ><select id="jd-trends-months" class="form-select form-select-sm">
-                    <option value="6">6</option>
-                    <option value="12">12</option>
-                    <option value="24">24</option>
-                  </select>
-                </div>
-                <button type="submit" class="jd-btn jd-btn-outline jd-btn-sm">Update</button>
-              </form>
-            </div>
-            <div id="jd-chart-trends" class="jd-card-body jd-chart-trends-wrap"></div>
-          </section>
-          <section class="row g-3 mb-4" id="jd-analytics-insights" aria-label="Operational insights">
-            <div class="col-sm-6 col-xl-3">
-              <article class="jd-insight-card">
-                <div class="jd-section-label mb-1">Primary issue type</div>
-                <div id="jd-insight-top-category" class="fw-semibold">—</div>
-                <div id="jd-insight-top-category-meta" class="jd-text-xs jd-text-muted">—</div>
-              </article>
-            </div>
-            <div class="col-sm-6 col-xl-3">
-              <article class="jd-insight-card">
-                <div class="jd-section-label mb-1">Highest-volume ward</div>
-                <div id="jd-insight-top-ward" class="fw-semibold">—</div>
-                <div id="jd-insight-top-ward-meta" class="jd-text-xs jd-text-muted">—</div>
-              </article>
-            </div>
-            <div class="col-sm-6 col-xl-3">
-              <article class="jd-insight-card">
-                <div class="jd-section-label mb-1">Active backlog</div>
-                <div id="jd-insight-backlog" class="fw-semibold">—</div>
-                <div id="jd-insight-backlog-meta" class="jd-text-xs jd-text-muted">—</div>
-              </article>
-            </div>
-            <div class="col-sm-6 col-xl-3">
-              <article class="jd-insight-card">
-                <div class="jd-section-label mb-1">Top resolving ward</div>
-                <div id="jd-insight-best-ward" class="fw-semibold">—</div>
-                <div id="jd-insight-best-ward-meta" class="jd-text-xs jd-text-muted">—</div>
-              </article>
             </div>
           </section>
+
           <section class="jd-card" aria-labelledby="jd-ward-analytics-heading">
             <div class="jd-card-header">
-              <h2 id="jd-ward-analytics-heading" class="jd-card-title">Ward performance</h2>
+              <div>
+                <h2 id="jd-ward-analytics-heading" class="jd-card-title">Ward performance scorecard</h2>
+                <p class="jd-text-xs jd-text-muted mb-0">
+                  Complaint distribution, open backlog, city share, and resolution efficiency per ward
+                </p>
+              </div>
             </div>
             <div id="jd-analytics-wards" class="jd-table-wrap table-responsive"></div>
           </section>
@@ -216,7 +268,7 @@
       </div>
     </main>
     <footer class="jd-footer">
-      <div class="jd-container small jd-text-muted">JalDrishti · Public complaint analytics</div>
+      <div class="jd-container small jd-text-muted">JalDrishti · Municipal water service analytics</div>
     </footer>
     <script
       src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
