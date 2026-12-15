@@ -9,6 +9,8 @@ const SERVER_ROOT = path.resolve(__dirname, '../..');
 const WORKSPACE_ROOT = path.resolve(SERVER_ROOT, '..');
 
 dotenv.config({ path: path.join(SERVER_ROOT, '.env') });
+dotenv.config({ path: path.join(WORKSPACE_ROOT, '.env') });
+dotenv.config({ path: '/etc/secrets/.env' });
 
 const booleanFlagSchema = z
   .enum(['true', 'false'])
