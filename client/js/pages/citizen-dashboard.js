@@ -1,6 +1,7 @@
 import { extractApiError } from '../core/api.js';
 import { requireAuthGuard } from '../core/guard.js';
 import { getMyIssues } from '../services/issues.js';
+import { renderStatusBadge } from '../ui/badges.js';
 import { initNavbar } from '../ui/navbar.js';
 import { escapeHtml, qs } from '../utils/dom.js';
 import { formatDateTime } from '../utils/format.js';
@@ -44,9 +45,7 @@ function renderRecentReports(issues) {
               ${issue.createdAt ? ` · ${escapeHtml(formatDateTime(issue.createdAt))}` : ''}
             </p>
           </div>
-          <span class="jd-badge jd-badge-status-${escapeHtml(issue.status || 'pending')}">
-            ${escapeHtml(String(issue.status || 'pending').replaceAll('_', ' '))}
-          </span>
+          ${renderStatusBadge(issue.status || 'pending')}
         </article>
       `
     )

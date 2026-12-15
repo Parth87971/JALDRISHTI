@@ -18,6 +18,7 @@ app.set('trust proxy', 1);
 app.use(
   helmet({
     crossOriginEmbedderPolicy: false,
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
@@ -29,6 +30,8 @@ app.use(
           'data:',
           'https://res.cloudinary.com',
           'https://*.tile.openstreetmap.org',
+          'https://*.basemaps.cartocdn.com',
+          'https://server.arcgisonline.com',
         ],
         connectSrc: ["'self'", 'https://api.cloudinary.com', 'https://nominatim.openstreetmap.org'],
         objectSrc: ["'none'"],

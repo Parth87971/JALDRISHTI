@@ -1,5 +1,5 @@
 import app from './app.js';
-import { connectDB, disconnectDB } from './config/db.js';
+import { connectDB, disconnectDB, isUsingMemoryDb } from './config/db.js';
 import { env } from './config/env.js';
 
 let server;
@@ -7,6 +7,18 @@ let server;
 async function start() {
   await connectDB();
   console.log('[jaldrishti] Connected to MongoDB');
+
+  if (isUsingMemoryDb()) {
+    const [{ seedWards }, { seedAdmin }, { seedDemo }] = await Promise.all([
+      import('../scripts/seed-wards.js'),
+      import('../scripts/seed-admin.js'),
+      import('../scripts/seed-demo.js'),
+    ]);
+    await seedWards();
+    await seedAdmin();
+    await seedDemo();
+    console.log('[jaldrishti] Seeded in-memory MongoDB with wards, admin, and demo issues');
+  }
 
   server = app.listen(env.port, () => {
     console.log(`[jaldrishti] Server listening on port ${env.port} (${env.nodeEnv})`);

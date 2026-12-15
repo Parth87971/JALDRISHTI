@@ -33,7 +33,8 @@
   </head>
   <body class="jd-page-shell">
     <a class="jd-skip-link" href="#main-content">Skip to analytics</a>
-    <div id="jd-navbar-mount"></div>
+    <div id="jd-admin-sidebar-mount"></div>
+    <div id="jd-admin-topbar-mount"></div>
     <main id="main-content" class="jd-main">
       <div class="jd-container">
         <header class="jd-page-heading">
@@ -63,60 +64,93 @@
         </div>
         <div id="jd-analytics-content" class="d-none">
           <section class="row g-3 mb-4" aria-label="Complaint summary">
-            <div class="col-6 col-lg-3">
-              <article class="jd-summary-card">
-                <div class="jd-section-label">Total complaints</div>
+            <div class="col-6 col-md-4 col-xl-2">
+              <article class="jd-summary-card jd-kpi-accent-primary">
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                  <span class="jd-section-label">Total</span>
+                  <i class="bi bi-collection text-primary" aria-hidden="true"></i>
+                </div>
                 <div id="jd-analytics-total" class="jd-kpi-value">—</div>
               </article>
             </div>
-            <div class="col-6 col-lg-3">
-              <article class="jd-summary-card">
-                <div class="jd-section-label">Pending</div>
+            <div class="col-6 col-md-4 col-xl-2">
+              <article class="jd-summary-card jd-kpi-accent-neutral">
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                  <span class="jd-section-label">Pending</span>
+                  <i class="bi bi-hourglass-split text-secondary" aria-hidden="true"></i>
+                </div>
                 <div id="jd-analytics-pending" class="jd-kpi-value">—</div>
               </article>
             </div>
-            <div class="col-6 col-lg-3">
-              <article class="jd-summary-card">
-                <div class="jd-section-label">In progress</div>
+            <div class="col-6 col-md-4 col-xl-2">
+              <article class="jd-summary-card jd-kpi-accent-info">
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                  <span class="jd-section-label">In progress</span>
+                  <i class="bi bi-arrow-repeat text-primary" aria-hidden="true"></i>
+                </div>
                 <div id="jd-analytics-progress" class="jd-kpi-value">—</div>
               </article>
             </div>
-            <div class="col-6 col-lg-3">
-              <article class="jd-summary-card">
-                <div class="jd-section-label">Resolved</div>
+            <div class="col-6 col-md-4 col-xl-2">
+              <article class="jd-summary-card jd-kpi-accent-success">
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                  <span class="jd-section-label">Resolved</span>
+                  <i class="bi bi-check2-circle text-success" aria-hidden="true"></i>
+                </div>
                 <div id="jd-analytics-resolved" class="jd-kpi-value">—</div>
               </article>
             </div>
-            <div class="col-6 col-lg-3">
-              <article class="jd-summary-card">
-                <div class="jd-section-label">Resolution rate</div>
+            <div class="col-6 col-md-4 col-xl-2">
+              <article class="jd-summary-card jd-kpi-accent-primary">
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                  <span class="jd-section-label">Resolution</span>
+                  <i class="bi bi-graph-up-arrow text-primary" aria-hidden="true"></i>
+                </div>
                 <div id="jd-analytics-rate" class="jd-kpi-value">—</div>
               </article>
             </div>
-            <div class="col-6 col-lg-3">
-              <article class="jd-summary-card">
-                <div class="jd-section-label">Average resolution time</div>
+            <div class="col-6 col-md-4 col-xl-2">
+              <article class="jd-summary-card jd-kpi-accent-neutral">
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                  <span class="jd-section-label">Avg time</span>
+                  <i class="bi bi-clock-history text-secondary" aria-hidden="true"></i>
+                </div>
                 <div id="jd-analytics-time" class="jd-kpi-value jd-kpi-value-sm">—</div>
               </article>
             </div>
           </section>
           <section class="row g-4 mb-4" aria-label="Complaint breakdown charts">
-            <div class="col-lg-4">
+            <div class="col-lg-5">
               <article class="jd-card h-100">
-                <div class="jd-card-header"><h2 class="jd-card-title">By category</h2></div>
-                <div id="jd-chart-category" class="jd-card-body"></div>
+                <div class="jd-card-header">
+                  <div>
+                    <h2 class="jd-card-title">Issues by category</h2>
+                    <p class="jd-text-xs jd-text-muted mb-0">Distribution across water infrastructure types</p>
+                  </div>
+                </div>
+                <div id="jd-chart-category" class="jd-card-body jd-chart-canvas-wrap"></div>
               </article>
             </div>
-            <div class="col-lg-4">
+            <div class="col-sm-6 col-lg-3">
               <article class="jd-card h-100">
-                <div class="jd-card-header"><h2 class="jd-card-title">By severity</h2></div>
-                <div id="jd-chart-severity" class="jd-card-body"></div>
+                <div class="jd-card-header">
+                  <div>
+                    <h2 class="jd-card-title">By severity</h2>
+                    <p class="jd-text-xs jd-text-muted mb-0">Urgency mix</p>
+                  </div>
+                </div>
+                <div id="jd-chart-severity" class="jd-card-body jd-chart-canvas-wrap"></div>
               </article>
             </div>
-            <div class="col-lg-4">
+            <div class="col-sm-6 col-lg-4">
               <article class="jd-card h-100">
-                <div class="jd-card-header"><h2 class="jd-card-title">By status</h2></div>
-                <div id="jd-chart-status" class="jd-card-body"></div>
+                <div class="jd-card-header">
+                  <div>
+                    <h2 class="jd-card-title">By status</h2>
+                    <p class="jd-text-xs jd-text-muted mb-0">Resolution pipeline</p>
+                  </div>
+                </div>
+                <div id="jd-chart-status" class="jd-card-body jd-chart-canvas-wrap"></div>
               </article>
             </div>
           </section>
@@ -125,7 +159,7 @@
               <div>
                 <h2 id="jd-trends-heading" class="jd-card-title">Monthly trends</h2>
                 <p class="jd-text-xs jd-text-muted mb-0">
-                  Reported and resolved counts use Asia/Kolkata calendar months.
+                  Reported vs. resolved complaints (Asia/Kolkata calendar months)
                 </p>
               </div>
               <form id="jd-trends-form" class="d-flex align-items-end gap-2">
@@ -140,13 +174,43 @@
                 <button type="submit" class="jd-btn jd-btn-outline jd-btn-sm">Update</button>
               </form>
             </div>
-            <div id="jd-chart-trends" class="jd-card-body"></div>
+            <div id="jd-chart-trends" class="jd-card-body jd-chart-trends-wrap"></div>
+          </section>
+          <section class="row g-3 mb-4" id="jd-analytics-insights" aria-label="Operational insights">
+            <div class="col-sm-6 col-xl-3">
+              <article class="jd-insight-card">
+                <div class="jd-section-label mb-1">Primary issue type</div>
+                <div id="jd-insight-top-category" class="fw-semibold">—</div>
+                <div id="jd-insight-top-category-meta" class="jd-text-xs jd-text-muted">—</div>
+              </article>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <article class="jd-insight-card">
+                <div class="jd-section-label mb-1">Highest-volume ward</div>
+                <div id="jd-insight-top-ward" class="fw-semibold">—</div>
+                <div id="jd-insight-top-ward-meta" class="jd-text-xs jd-text-muted">—</div>
+              </article>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <article class="jd-insight-card">
+                <div class="jd-section-label mb-1">Active backlog</div>
+                <div id="jd-insight-backlog" class="fw-semibold">—</div>
+                <div id="jd-insight-backlog-meta" class="jd-text-xs jd-text-muted">—</div>
+              </article>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <article class="jd-insight-card">
+                <div class="jd-section-label mb-1">Top resolving ward</div>
+                <div id="jd-insight-best-ward" class="fw-semibold">—</div>
+                <div id="jd-insight-best-ward-meta" class="jd-text-xs jd-text-muted">—</div>
+              </article>
+            </div>
           </section>
           <section class="jd-card" aria-labelledby="jd-ward-analytics-heading">
             <div class="jd-card-header">
               <h2 id="jd-ward-analytics-heading" class="jd-card-title">Ward performance</h2>
             </div>
-            <div id="jd-analytics-wards" class="jd-table-wrap"></div>
+            <div id="jd-analytics-wards" class="jd-table-wrap table-responsive"></div>
           </section>
         </div>
       </div>
@@ -160,6 +224,10 @@
     ></script>
     <script
       src="https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
       crossorigin="anonymous"
     ></script>
     <script type="module" src="/js/pages/analytics.js"></script>

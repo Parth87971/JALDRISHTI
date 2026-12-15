@@ -49,14 +49,7 @@ function normalizeApiOrigin(value) {
 
 const runtimeConfig = await loadRuntimeConfig();
 const configuredApiOrigin = normalizeApiOrigin(runtimeConfig.apiOrigin);
-const usesSeparateLocalFrontend =
-  typeof globalThis.window !== 'undefined' &&
-  ['localhost', '127.0.0.1'].includes(globalThis.window.location.hostname) &&
-  globalThis.window.location.port === '5000';
-const localBackendOrigin = usesSeparateLocalFrontend
-  ? `${globalThis.window.location.protocol}//${globalThis.window.location.hostname}:5001`
-  : '';
-const apiOrigin = configuredApiOrigin || localBackendOrigin;
+const apiOrigin = configuredApiOrigin;
 
 export const APP_CONFIG = Object.freeze({
   appName: 'JalDrishti',

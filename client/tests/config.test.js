@@ -35,7 +35,7 @@ test('loads a configurable API origin and rejects insecure cross-origin configur
     globalThis.window.location.port = '5000';
     globalThis.window.location.protocol = 'http:';
     const { APP_CONFIG: local } = await import('../js/core/config.js?local-api-origin-test');
-    assert.equal(local.apiBaseUrl, 'http://localhost:5001/api/v1');
+    assert.equal(local.apiBaseUrl, '/api/v1');
   } finally {
     if (previousWindow === undefined) {
       delete globalThis.window;

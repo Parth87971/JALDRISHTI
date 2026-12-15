@@ -1,4 +1,5 @@
 import { logoutUser } from '../core/auth.js';
+import { getServiceHealth } from '../services/health.js';
 import { escapeHtml, qs } from '../utils/dom.js';
 
 const ADMIN_NAV_ITEMS = [
@@ -39,18 +40,9 @@ const ADMIN_NAV_ITEMS = [
   },
 ];
 
-const REFERENCE_NAV_ITEMS = [
-  { key: 'profile', label: 'My Profile', href: '/profile.html', icon: 'bi-person-circle' },
-  {
-    key: 'public-home',
-    label: 'Public Portal',
-    href: '/index.html',
-    icon: 'bi-box-arrow-up-right',
-  },
-];
-
 /**
- * Mount the responsive admin sidebar (fixed >= 992px, offcanvas < 992px) and topbar.
+ * Mount the responsive admin top navbar (full horizontal bar >= 992px, drawer < 992px).
+ * Keeps #jd-admin-sidebar-mount empty so the workspace spans full width without a sidebar.
  * @param {{ activeKey?: string, pageTitle?: string, user?: { name?: string, email?: string } | null }} [options]
  */
 export function initAdminShell({
@@ -62,142 +54,157 @@ export function initAdminShell({
   const topbarMount = qs('#jd-admin-topbar-mount');
 
   if (sidebarMount) {
-    const primaryLinks = ADMIN_NAV_ITEMS.map((item) => {
-      if (!item.ready) {
-        return `
-          <li>
-            <span class="jd-sidebar-link opacity-75" aria-disabled="true">
-              <span class="jd-sidebar-link-main">
-                <i class="bi ${escapeHtml(item.icon)}" aria-hidden="true"></i>
-                <span>${escapeHtml(item.label)}</span>
-              </span>
-              <span class="jd-phase-tag">${escapeHtml(item.phase)}</span>
-            </span>
-          </li>
-        `;
-      }
+    sidebarMount.innerHTML = '';
+  }
 
-      const isActive = item.key === activeKey;
-      return `
-        <li>
-          <a
-            href="${escapeHtml(item.href)}"
-            class="jd-sidebar-link ${isActive ? 'is-active' : ''}"
-            ${isActive ? 'aria-current="page"' : ''}
-          >
-            <span class="jd-sidebar-link-main">
+  if (topbarMount) {
+    const primaryLinks = ADMIN_NAV_ITEMS.filter((item) => item.ready)
+      .map((item) => {
+        const isActive = item.key === activeKey;
+        return `
+          <li class="nav-item">
+            <a
+              href="${escapeHtml(item.href)}"
+              class="jd-nav-link ${isActive ? 'is-active' : ''}"
+              ${isActive ? 'aria-current="page"' : ''}
+            >
               <i class="bi ${escapeHtml(item.icon)}" aria-hidden="true"></i>
               <span>${escapeHtml(item.label)}</span>
-            </span>
-          </a>
-        </li>
-      `;
-    }).join('');
-
-    const referenceLinks = REFERENCE_NAV_ITEMS.map(
-      (item) => `
-      <li>
-        <a href="${escapeHtml(item.href)}" class="jd-sidebar-link">
-          <span class="jd-sidebar-link-main">
-            <i class="bi ${escapeHtml(item.icon)}" aria-hidden="true"></i>
-            <span>${escapeHtml(item.label)}</span>
-          </span>
-        </a>
-      </li>
-    `
-    ).join('');
+            </a>
+          </li>
+        `;
+      })
+      .join('');
 
     const footerName = user?.name || 'Administrator';
-    const footerEmail = user?.email || 'Authenticated session';
 
-    sidebarMount.innerHTML = `
-      <aside
-        id="jdAdminSidebar"
-        class="offcanvas-lg offcanvas-start jd-admin-sidebar"
-        tabindex="-1"
-        aria-label="Admin sidebar navigation"
-      >
-        <div class="jd-sidebar-header">
-          <a class="jd-brand" href="/index.html">
+    topbarMount.innerHTML = `
+      <header class="jd-navbar jd-admin-navbar" aria-label="${escapeHtml(pageTitle)} navigation">
+        <nav class="jd-container jd-navbar-inner" aria-label="Admin primary navigation">
+          <a class="jd-brand" href="/admin/index.html">
             <img src="/assets/img/logo.svg" alt="" class="jd-brand-mark" width="32" height="32" />
             <span>
               <span class="d-block lh-1">JalDrishti</span>
               <span class="jd-brand-subtitle">Admin Console</span>
             </span>
           </a>
+
+          <div class="d-none d-lg-flex align-items-center flex-grow-1 justify-content-between ms-4 gap-3">
+            <ul class="jd-nav-links">
+              ${primaryLinks}
+            </ul>
+
+            <div class="jd-nav-actions">
+              <span id="jd-admin-health-pill" class="jd-badge jd-badge-neutral">
+                <span class="jd-badge-dot" aria-hidden="true"></span>
+                Checking API…
+              </span>
+              <a href="/index.html" class="jd-btn jd-btn-ghost jd-btn-sm" title="Open Public Portal">
+                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                <span>Portal</span>
+              </a>
+              <a href="/profile.html" class="jd-btn jd-btn-outline jd-btn-sm">
+                <i class="bi bi-person-circle" aria-hidden="true"></i>
+                <span>${escapeHtml(footerName)}</span>
+              </a>
+              <button type="button" id="jd-admin-logout-btn" class="jd-btn jd-btn-ghost jd-btn-sm">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="d-flex d-lg-none align-items-center gap-2">
+            <span id="jd-admin-health-pill-mobile" class="jd-badge jd-badge-neutral">
+              <span class="jd-badge-dot" aria-hidden="true"></span>
+              API
+            </span>
+            <button
+              class="jd-icon-btn"
+              type="button"
+              data-bs-toggle="offcanvas"
+              data-bs-target="#jdAdminNavDrawer"
+              aria-controls="jdAdminNavDrawer"
+              aria-label="Open admin navigation"
+            >
+              <i class="bi bi-list fs-5" aria-hidden="true"></i>
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      <div
+        class="offcanvas offcanvas-end d-lg-none"
+        tabindex="-1"
+        id="jdAdminNavDrawer"
+        aria-labelledby="jdAdminNavDrawerLabel"
+      >
+        <div class="offcanvas-header border-bottom">
+          <span class="jd-brand" id="jdAdminNavDrawerLabel">
+            <img src="/assets/img/logo.svg" alt="" class="jd-brand-mark" width="28" height="28" />
+            <span>JalDrishti Admin</span>
+          </span>
           <button
             type="button"
-            class="btn-close d-lg-none"
+            class="btn-close"
             data-bs-dismiss="offcanvas"
-            data-bs-target="#jdAdminSidebar"
-            aria-label="Close sidebar"
+            aria-label="Close navigation"
           ></button>
         </div>
-
-        <nav class="jd-sidebar-body" aria-label="Admin sections">
-          <div class="jd-sidebar-section-label mt-0">Operations</div>
-          <ul class="jd-sidebar-nav">
+        <div class="offcanvas-body d-flex flex-column justify-content-between gap-4">
+          <ul class="jd-nav-links">
             ${primaryLinks}
+            <li class="nav-item">
+              <a class="jd-nav-link" href="/profile.html">
+                <i class="bi bi-person-circle" aria-hidden="true"></i>
+                <span>My Profile</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="jd-nav-link" href="/index.html">
+                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                <span>Public Portal</span>
+              </a>
+            </li>
           </ul>
-
-          <div class="jd-sidebar-section-label">Account &amp; Portal</div>
-          <ul class="jd-sidebar-nav">
-            ${referenceLinks}
-          </ul>
-        </nav>
-
-        <div class="jd-sidebar-footer">
-          <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-            <div class="jd-sidebar-user">
-              <div class="fw-semibold small text-truncate">${escapeHtml(footerName)}</div>
-              <div class="jd-text-muted jd-text-xs text-truncate">${escapeHtml(footerEmail)}</div>
-            </div>
-            <span class="jd-badge jd-badge-primary">Admin</span>
+          <div class="border-top pt-3">
+            <div class="small fw-semibold mb-2">${escapeHtml(footerName)}</div>
+            <button type="button" id="jd-admin-logout-btn-mobile" class="jd-btn jd-btn-outline jd-btn-sm w-100">
+              <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+              <span>Sign Out</span>
+            </button>
           </div>
-          <button type="button" id="jd-admin-logout-btn" class="jd-btn jd-btn-outline jd-btn-sm w-100">
-            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-            <span>Sign Out</span>
-          </button>
         </div>
-      </aside>
+      </div>
     `;
 
-    const logoutBtn = qs('#jd-admin-logout-btn', sidebarMount);
-    logoutBtn?.addEventListener('click', async () => {
-      logoutBtn.disabled = true;
-      await logoutUser('/admin/login.html');
+    ['#jd-admin-logout-btn', '#jd-admin-logout-btn-mobile'].forEach((selector) => {
+      const btn = qs(selector, topbarMount);
+      btn?.addEventListener('click', async () => {
+        btn.disabled = true;
+        await logoutUser('/admin/login.html');
+      });
     });
-  }
 
-  if (topbarMount) {
-    topbarMount.innerHTML = `
-      <header class="jd-admin-topbar">
-        <div class="d-flex align-items-center gap-3">
-          <button
-            class="jd-icon-btn d-lg-none"
-            type="button"
-            data-bs-toggle="offcanvas"
-            data-bs-target="#jdAdminSidebar"
-            aria-controls="jdAdminSidebar"
-            aria-label="Open admin sidebar"
-          >
-            <i class="bi bi-layout-sidebar-inset fs-5" aria-hidden="true"></i>
-          </button>
-          <div>
-            <h1 class="h5 mb-0">${escapeHtml(pageTitle)}</h1>
-          </div>
-        </div>
+    const healthPills = [
+      qs('#jd-admin-health-pill', topbarMount),
+      qs('#jd-admin-health-pill-mobile', topbarMount),
+    ].filter(Boolean);
 
-        <div class="d-flex align-items-center gap-2">
-          <span id="jd-admin-health-pill" class="jd-badge jd-badge-neutral">
-            <span class="jd-badge-dot" aria-hidden="true"></span>
-            Checking API…
-          </span>
-          <a href="/profile.html" class="jd-btn jd-btn-outline jd-btn-sm d-none d-sm-inline-flex">
-            Profile
-          </a>
-        </div>
-      </header>
-    `;
+    if (healthPills.length) {
+      getServiceHealth()
+        .then(() => {
+          healthPills.forEach((pill, index) => {
+            pill.className = 'jd-badge jd-badge-status-resolved';
+            pill.innerHTML = `<span class="jd-badge-dot" aria-hidden="true"></span>${index === 0 ? 'API Healthy' : 'Healthy'}`;
+          });
+        })
+        .catch(() => {
+          healthPills.forEach((pill, index) => {
+            pill.className = 'jd-badge jd-badge-sev-high';
+            pill.innerHTML = `<span class="jd-badge-dot" aria-hidden="true"></span>${index === 0 ? 'API Unavailable' : 'Offline'}`;
+          });
+        });
+    }
   }
 }

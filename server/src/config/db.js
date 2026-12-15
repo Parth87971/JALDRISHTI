@@ -2,6 +2,8 @@ import dns from 'node:dns';
 import mongoose from 'mongoose';
 import { env } from './env.js';
 
+let memoryServer = null;
+
 const READY_STATES = Object.freeze({
   0: 'disconnected',
   1: 'connected',
@@ -13,6 +15,10 @@ const READY_STATES = Object.freeze({
  * Return current Mongoose connection state label.
  * @returns {'disconnected' | 'connected' | 'connecting' | 'disconnecting'}
  */
+export function isUsingMemoryDb() {
+  return memoryServer !== null;
+}
+
 export function getDbStatus() {
   return READY_STATES[mongoose.connection.readyState] || 'disconnected';
 }
@@ -48,12 +54,34 @@ export async function connectDB(uri = env.mongodbUri) {
       (err?.code === 'ECONNREFUSED' || err?.code === 'ETIMEOUT');
 
     if (!isLoopbackSrvFailure) {
+      if (env.nodeEnv === 'development') {
+        console.warn(
+          `[jaldrishti] Could not connect to configured MongoDB (${err.message}). Falling back to in-memory MongoDB for development...`
+        );
+        const { MongoMemoryServer } = await import('mongodb-memory-server');
+        memoryServer = await MongoMemoryServer.create();
+        await mongoose.connect(memoryServer.getUri(), connectOptions);
+        return mongoose;
+      }
       throw err;
     }
 
     // Fallback when Node's c-ares resolver points to a loopback DNS that drops SRV lookups
     dns.setServers(['8.8.8.8', '1.1.1.1']);
-    await mongoose.connect(uri, connectOptions);
+    try {
+      await mongoose.connect(uri, connectOptions);
+    } catch (retryErr) {
+      if (env.nodeEnv === 'development') {
+        console.warn(
+          `[jaldrishti] Could not connect to configured MongoDB (${retryErr.message}). Falling back to in-memory MongoDB for development...`
+        );
+        const { MongoMemoryServer } = await import('mongodb-memory-server');
+        memoryServer = await MongoMemoryServer.create();
+        await mongoose.connect(memoryServer.getUri(), connectOptions);
+        return mongoose;
+      }
+      throw retryErr;
+    }
   }
 
   return mongoose;
@@ -65,5 +93,9 @@ export async function connectDB(uri = env.mongodbUri) {
 export async function disconnectDB() {
   if (mongoose.connection.readyState !== 0) {
     await mongoose.disconnect();
+  }
+  if (memoryServer) {
+    await memoryServer.stop();
+    memoryServer = null;
   }
 }

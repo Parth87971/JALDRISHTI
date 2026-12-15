@@ -1,5 +1,6 @@
 import { extractApiError } from '../core/api.js';
 import { requireAuthGuard } from '../core/guard.js';
+import { renderSeverityChip, renderStatusBadge } from '../ui/badges.js';
 import { initNavbar } from '../ui/navbar.js';
 import { escapeHtml, qs } from '../utils/dom.js';
 import { formatDateTime } from '../utils/format.js';
@@ -7,14 +8,12 @@ import { getMyIssues } from '../services/issues.js';
 
 initNavbar('my-reports');
 
-const SEVERITY_BADGE = { low: 'success', medium: 'warning', high: 'danger' };
 const CATEGORY_ICON = {
   leakage: 'bi-droplet-fill',
   contamination: 'bi-exclamation-triangle-fill',
   shortage: 'bi-thermometer-low',
   flooding: 'bi-cloud-rain-heavy-fill',
 };
-const STATUS_BADGE = { pending: 'secondary', in_progress: 'primary', resolved: 'success' };
 
 let currentPage = 1;
 let currentFilters = {};
@@ -61,28 +60,26 @@ function renderIssues(issues) {
 
 function renderIssueCard(issue) {
   const catIcon = CATEGORY_ICON[issue.category] || 'bi-info-circle';
-  const sevBadge = SEVERITY_BADGE[issue.severity] || 'secondary';
-  const statusBadge = STATUS_BADGE[issue.status] || 'secondary';
   const dateStr = issue.createdAt ? formatDateTime(issue.createdAt) : '—';
   const imgHtml =
     issue.images && issue.images.length > 0
-      ? `<img src="${escapeHtml(issue.images[0].url)}" alt="Issue photo" class="rounded mb-2" style="width:100%;height:120px;object-fit:cover;" />`
+      ? `<img src="${escapeHtml(issue.images[0].url)}" alt="Issue photo" class="rounded mb-2 jd-report-card-thumb" />`
       : '';
 
   return `
     <div class="col-sm-6 col-lg-4">
-      <div class="jd-card h-100 p-3">
+      <div class="jd-card h-100 p-3 d-flex flex-column">
         ${imgHtml}
-        <div class="d-flex justify-content-between align-items-start mb-2">
-          <span class="badge bg-${statusBadge} text-capitalize">${escapeHtml((issue.status || 'pending').replace('_', ' '))}</span>
-          <span class="badge bg-${sevBadge} text-capitalize">${escapeHtml(issue.severity || 'Unknown')}</span>
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+          ${renderStatusBadge(issue.status || 'pending')}
+          ${renderSeverityChip(issue.severity || 'low')}
         </div>
         <h3 class="h6 mb-1">
           <i class="bi ${catIcon} me-1 text-secondary" aria-hidden="true"></i>
           ${escapeHtml(issue.title || 'Water service complaint')}
         </h3>
-        <p class="text-secondary small mb-2">${escapeHtml((issue.description || '').slice(0, 100))}${(issue.description || '').length > 100 ? '…' : ''}</p>
-        <div class="d-flex justify-content-between align-items-center">
+        <p class="text-secondary small mb-3 flex-grow-1">${escapeHtml((issue.description || '').slice(0, 100))}${(issue.description || '').length > 100 ? '…' : ''}</p>
+        <div class="d-flex justify-content-between align-items-center gap-2">
           <small class="text-secondary">${escapeHtml(issue.wardName || 'Unassigned')}</small>
           <small class="text-secondary">${dateStr}</small>
         </div>

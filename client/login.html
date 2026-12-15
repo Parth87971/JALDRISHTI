@@ -36,10 +36,45 @@
 
     <div id="jd-navbar-mount"></div>
 
-    <main id="main-content" class="jd-main d-flex align-items-center">
-      <div class="jd-container">
-        <div class="jd-auth-wrap">
-          <div class="jd-auth-card">
+    <main id="main-content" class="jd-main">
+      <div class="jd-container py-3">
+        <div class="row g-4 align-items-stretch">
+          <div class="col-lg-6 d-none d-lg-block">
+            <div class="jd-auth-aside h-100 d-flex flex-column">
+              <div class="jd-auth-photo">
+                <img
+                  src="/assets/img/auth-civic-water.jpg"
+                  alt="Modern municipal water plaza and urban canal infrastructure"
+                />
+              </div>
+              <div class="jd-auth-aside-body flex-grow-1 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="jd-section-label mb-2">Citizen Water Services</div>
+                  <h2 class="h3 mb-2 jd-heading-navy">Report, track, and resolve water issues in your ward.</h2>
+                  <p class="jd-text-muted mb-4">
+                    Your citizen account gives you direct access to municipal water service tracking and ward-level transparency.
+                  </p>
+                </div>
+                <ul class="list-unstyled d-grid gap-3 mb-0">
+                  <li class="d-flex align-items-start gap-2">
+                    <i class="bi bi-geo-alt-fill text-primary mt-1" aria-hidden="true"></i>
+                    <span><strong>Pinpoint locations</strong> with interactive ward maps and photo evidence.</span>
+                  </li>
+                  <li class="d-flex align-items-start gap-2">
+                    <i class="bi bi-clock-history text-primary mt-1" aria-hidden="true"></i>
+                    <span><strong>Real-time status updates</strong> from submission through resolution.</span>
+                  </li>
+                  <li class="d-flex align-items-start gap-2">
+                    <i class="bi bi-bar-chart-fill text-primary mt-1" aria-hidden="true"></i>
+                    <span><strong>Ward analytics</strong> to see how your neighbourhood is performing.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="jd-auth-wrap h-100">
+              <div class="jd-auth-card h-100 d-flex flex-column justify-content-center">
             <div class="mb-4">
               <div class="jd-eyebrow mb-2">
                 <i class="bi bi-shield-lock" aria-hidden="true"></i>
@@ -110,6 +145,8 @@
               Municipal staff?
               <a href="/admin/login.html" class="fw-semibold">Administrator sign in</a>
             </p>
+          </div>
+        </div>
           </div>
         </div>
       </div>

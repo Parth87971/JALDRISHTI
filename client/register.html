@@ -36,10 +36,45 @@
 
     <div id="jd-navbar-mount"></div>
 
-    <main id="main-content" class="jd-main d-flex align-items-center">
-      <div class="jd-container">
-        <div class="jd-auth-wrap">
-          <div class="jd-auth-card">
+    <main id="main-content" class="jd-main">
+      <div class="jd-container py-3">
+        <div class="row g-4 align-items-stretch">
+          <div class="col-lg-6 d-none d-lg-block">
+            <div class="jd-auth-aside h-100 d-flex flex-column">
+              <div class="jd-auth-photo">
+                <img
+                  src="/assets/img/auth-civic-water.jpg"
+                  alt="Modern municipal water plaza and urban canal infrastructure"
+                />
+              </div>
+              <div class="jd-auth-aside-body flex-grow-1 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="jd-section-label mb-2">Citizen Registration</div>
+                  <h2 class="h3 mb-2 jd-heading-navy">Join your ward's civic water network.</h2>
+                  <p class="jd-text-muted mb-4">
+                    Create a free citizen account to submit water complaints, attach photos, and follow municipal resolution updates.
+                  </p>
+                </div>
+                <ul class="list-unstyled d-grid gap-3 mb-0">
+                  <li class="d-flex align-items-start gap-2">
+                    <i class="bi bi-check-circle-fill text-primary mt-1" aria-hidden="true"></i>
+                    <span><strong>Fast reporting</strong> with ward selection and interactive map coordinates.</span>
+                  </li>
+                  <li class="d-flex align-items-start gap-2">
+                    <i class="bi bi-check-circle-fill text-primary mt-1" aria-hidden="true"></i>
+                    <span><strong>Personal tracking</strong> for every complaint you submit.</span>
+                  </li>
+                  <li class="d-flex align-items-start gap-2">
+                    <i class="bi bi-check-circle-fill text-primary mt-1" aria-hidden="true"></i>
+                    <span><strong>Transparent history</strong> with timestamps and status notes.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="jd-auth-wrap h-100">
+              <div class="jd-auth-card h-100 d-flex flex-column justify-content-center">
             <div class="mb-4">
               <div class="jd-eyebrow mb-2">
                 <i class="bi bi-person-plus" aria-hidden="true"></i>
@@ -54,90 +89,79 @@
             <div id="jd-register-alert" class="alert d-none" role="alert" aria-live="polite"></div>
 
             <form id="jd-register-form" novalidate>
-              <div class="mb-3">
-                <label for="reg-name" class="form-label fw-medium">Full name</label>
-                <input
-                  type="text"
-                  id="reg-name"
-                  name="name"
-                  class="form-control"
-                  autocomplete="name"
-                  minlength="2"
-                  maxlength="60"
-                  placeholder="Aarav Kulkarni"
-                  required
-                />
-                <div class="invalid-feedback" data-error-for="name"></div>
-              </div>
-
-              <div class="mb-3">
-                <label for="reg-email" class="form-label fw-medium">Email address</label>
-                <input
-                  type="email"
-                  id="reg-email"
-                  name="email"
-                  class="form-control"
-                  autocomplete="email"
-                  placeholder="name@example.com"
-                  required
-                />
-                <div class="invalid-feedback" data-error-for="email"></div>
-              </div>
-
-              <div class="mb-3">
-                <label for="reg-password" class="form-label fw-medium">Password</label>
-                <div class="jd-password-group">
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label for="reg-name" class="form-label fw-medium">Full name</label>
                   <input
-                    type="password"
-                    id="reg-password"
-                    name="password"
+                    type="text"
+                    id="reg-name"
+                    name="name"
                     class="form-control"
-                    autocomplete="new-password"
-                    minlength="8"
-                    maxlength="72"
-                    placeholder="At least 8 characters"
+                    autocomplete="name"
+                    minlength="2"
+                    maxlength="60"
+                    placeholder="Aarav Kulkarni"
                     required
                   />
-                  <button
-                    type="button"
-                    class="jd-password-toggle"
-                    data-password-toggle
-                    data-target="#reg-password"
-                    aria-label="Show password"
-                    aria-pressed="false"
-                  >
-                    <i class="bi bi-eye" aria-hidden="true"></i>
-                  </button>
+                  <div class="invalid-feedback" data-error-for="name"></div>
                 </div>
-                <div class="invalid-feedback d-block" data-error-for="password"></div>
-                <ul class="jd-rule-list" aria-label="Password requirements">
-                  <li class="jd-rule-item" id="rule-length">
-                    <i class="bi bi-circle" aria-hidden="true"></i>
-                    <span>8–72 characters</span>
-                  </li>
-                  <li class="jd-rule-item" id="rule-letter">
-                    <i class="bi bi-circle" aria-hidden="true"></i>
-                    <span>1 letter</span>
-                  </li>
-                  <li class="jd-rule-item" id="rule-digit">
-                    <i class="bi bi-circle" aria-hidden="true"></i>
-                    <span>1 number</span>
-                  </li>
-                </ul>
+
+                <div class="col-md-6">
+                  <label for="reg-email" class="form-label fw-medium">Email address</label>
+                  <input
+                    type="email"
+                    id="reg-email"
+                    name="email"
+                    class="form-control"
+                    autocomplete="email"
+                    placeholder="name@example.com"
+                    required
+                  />
+                  <div class="invalid-feedback" data-error-for="email"></div>
+                </div>
               </div>
 
-              <div class="mb-3">
-                <label for="reg-confirm-password" class="form-label fw-medium"
-                  >Confirm password</label
-                >
-                <div class="jd-password-group">
-                  <input
-                    type="password"
-                    id="reg-confirm-password"
-                    name="confirmPassword"
-                    class="form-control"
-                    autocomplete="new-password"
-                    placeholder="Re-enter your password"
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label for="reg-password" class="form-label fw-medium">Password</label>
+                  <div class="jd-password-group">
+                    <input
+                      type="password"
+                      id="reg-password"
+                      name="password"
+                      class="form-control"
+                      autocomplete="new-password"
+                      minlength="8"
+                      maxlength="72"
+                      placeholder="At least 8 characters"
+                      required
+                    />
+                    <button
+                      type="button"
+                      class="jd-password-toggle"
+                      data-password-toggle
+                      data-target="#reg-password"
+                      aria-label="Show password"
+                      aria-pressed="false"
+                    >
+                      <i class="bi bi-eye" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <div class="invalid-feedback d-block" data-error-for="password"></div>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="reg-confirm-password" class="form-label fw-medium"
+                    >Confirm password</label
+                  >
+                  <div class="jd-password-group">
+                    <input
+                      type="password"
+                      id="reg-confirm-password"
+                      name="confirmPassword"
+                      class="form-control"
+                      autocomplete="new-password"
+                      placeholder="Re-enter your password"
                     required
                   />
                   <button
@@ -152,7 +176,22 @@
                   </button>
                 </div>
                 <div class="invalid-feedback d-block" data-error-for="confirmPassword"></div>
+                </div>
               </div>
+              <ul class="jd-rule-list mb-3" aria-label="Password requirements">
+                <li class="jd-rule-item" id="rule-length">
+                  <i class="bi bi-circle" aria-hidden="true"></i>
+                  <span>8–72 characters</span>
+                </li>
+                <li class="jd-rule-item" id="rule-letter">
+                  <i class="bi bi-circle" aria-hidden="true"></i>
+                  <span>1 letter</span>
+                </li>
+                <li class="jd-rule-item" id="rule-digit">
+                  <i class="bi bi-circle" aria-hidden="true"></i>
+                  <span>1 number</span>
+                </li>
+              </ul>
 
               <div class="row g-3 mb-4">
                 <div class="col-sm-6">
@@ -192,6 +231,8 @@
               Already have an account?
               <a href="/login.html" class="fw-semibold">Sign in</a>
             </p>
+          </div>
+        </div>
           </div>
         </div>
       </div>

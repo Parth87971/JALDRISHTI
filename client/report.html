@@ -22,6 +22,11 @@
       rel="stylesheet"
       crossorigin="anonymous"
     />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin="anonymous"
+    />
     <link rel="stylesheet" href="/assets/css/tokens.css" />
     <link rel="stylesheet" href="/assets/css/base.css" />
     <link rel="stylesheet" href="/assets/css/layout.css" />
@@ -34,48 +39,54 @@
 
     <main id="main-content" class="jd-main">
       <div class="jd-container">
-        <div class="row justify-content-center">
-          <div class="col-lg-8">
-            <div class="mb-4">
-              <div class="jd-eyebrow mb-2">
-                <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
-                <span>Issue Reporting</span>
-              </div>
-              <h1 class="h3 mb-1">Report a Water Issue</h1>
-              <p class="text-secondary small">
-                Your report is logged with a unique ticket ID and routed to the concerned authority.
-              </p>
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+          <div>
+            <div class="jd-eyebrow mb-2">
+              <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+              <span>Issue Reporting</span>
             </div>
+            <h1 class="h3 mb-1">Report a Water Issue</h1>
+            <p class="text-secondary small mb-0">
+              Your report is logged with a unique ticket ID and routed to the concerned authority.
+            </p>
+          </div>
+          <a href="/my-reports.html" class="jd-btn jd-btn-outline jd-btn-sm">
+            <i class="bi bi-list-check" aria-hidden="true"></i>
+            <span>View My Complaints</span>
+          </a>
+        </div>
 
-            <!-- Success panel (hidden) -->
-            <div id="success-panel" class="jd-card p-4 text-center d-none mb-4">
-              <i class="bi bi-check-circle-fill text-success fs-1 mb-3 d-block"></i>
-              <h2 class="h5 mb-2">Issue Reported Successfully!</h2>
-              <p class="text-secondary mb-1">Your ticket ID is:</p>
-              <p id="ticket-id-display" class="fw-bold fs-5 jd-text-brand mb-3"></p>
-              <p class="text-secondary small mb-4">Use this ID to track your complaint status.</p>
-              <div class="d-flex flex-wrap gap-2 justify-content-center">
-                <a href="/my-reports.html" class="jd-btn jd-btn-primary jd-btn-sm">
-                  <i class="bi bi-list-check" aria-hidden="true"></i>
-                  <span>View My Complaints</span>
-                </a>
-                <button
-                  id="report-another-btn"
-                  type="button"
-                  class="jd-btn jd-btn-outline jd-btn-sm"
-                >
-                  <i class="bi bi-plus-circle" aria-hidden="true"></i>
-                  <span>Report Another</span>
-                </button>
-              </div>
-            </div>
+        <!-- Success panel (hidden) -->
+        <div id="success-panel" class="jd-card p-4 text-center d-none mb-4">
+          <i class="bi bi-check-circle-fill text-success fs-1 mb-3 d-block"></i>
+          <h2 class="h5 mb-2">Issue Reported Successfully!</h2>
+          <p class="text-secondary mb-1">Your ticket ID is:</p>
+          <p id="ticket-id-display" class="fw-bold fs-5 jd-text-brand mb-3"></p>
+          <p class="text-secondary small mb-4">Use this ID to track your complaint status.</p>
+          <div class="d-flex flex-wrap gap-2 justify-content-center">
+            <a href="/my-reports.html" class="jd-btn jd-btn-primary jd-btn-sm">
+              <i class="bi bi-list-check" aria-hidden="true"></i>
+              <span>View My Complaints</span>
+            </a>
+            <button
+              id="report-another-btn"
+              type="button"
+              class="jd-btn jd-btn-outline jd-btn-sm"
+            >
+              <i class="bi bi-plus-circle" aria-hidden="true"></i>
+              <span>Report Another</span>
+            </button>
+          </div>
+        </div>
 
-            <!-- Report form -->
-            <form id="report-form" class="jd-card p-4" novalidate>
-              <div id="form-alert" class="alert d-none mb-3" role="alert"></div>
+        <!-- Report form -->
+        <form id="report-form" class="jd-card p-4" novalidate>
+          <div id="form-alert" class="alert d-none mb-3" role="alert"></div>
 
+          <div class="row g-4">
+            <div class="col-lg-7">
               <!-- Issue details -->
-              <h2 class="h6 text-uppercase text-secondary mb-3 fw-semibold">Issue Details</h2>
+              <h2 class="h6 text-uppercase text-secondary mb-3 fw-semibold">1. Issue Details</h2>
 
               <div class="mb-3">
                 <label for="title" class="form-label"
@@ -122,7 +133,7 @@
                 </div>
               </div>
 
-              <div class="mb-3">
+              <div class="mb-0">
                 <label for="description" class="form-label"
                   >Description <span class="text-danger">*</span></label
                 >
@@ -130,7 +141,7 @@
                   class="form-control"
                   id="description"
                   name="description"
-                  rows="4"
+                  rows="7"
                   minlength="10"
                   maxlength="1000"
                   required
@@ -139,20 +150,32 @@
                 <div class="form-text text-end"><span id="desc-count">0</span>/1000</div>
                 <div class="invalid-feedback" id="description-error"></div>
               </div>
+            </div>
 
+            <div class="col-lg-5 jd-report-side-col">
               <!-- Location -->
-              <h2 class="h6 text-uppercase text-secondary mb-3 mt-4 fw-semibold">Location</h2>
+              <h2 class="h6 text-uppercase text-secondary mb-3 fw-semibold">2. Location &amp; Evidence</h2>
 
               <div class="mb-3">
                 <label for="address" class="form-label">Address / Landmark</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  id="address"
-                  name="address"
-                  maxlength="200"
-                  placeholder="e.g. Near Bus Stand, Ward 4"
-                />
+                <div class="input-group">
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="address"
+                    name="address"
+                    maxlength="200"
+                    placeholder="e.g. Alandi, Pune or Near Bus Stand, Ward 4"
+                  />
+                  <button
+                    type="button"
+                    id="address-search-btn"
+                    class="jd-btn jd-btn-outline jd-btn-sm"
+                  >
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <span>Find on Map</span>
+                  </button>
+                </div>
               </div>
 
               <div class="d-flex flex-wrap gap-2 mb-3">
@@ -160,13 +183,23 @@
                   <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
                   <span>Use My GPS Location</span>
                 </button>
-                <button type="button" id="manual-loc-btn" class="jd-btn jd-btn-ghost jd-btn-sm">
+                <button type="button" id="manual-loc-btn" class="jd-btn jd-btn-outline jd-btn-sm">
                   <i class="bi bi-pencil" aria-hidden="true"></i>
                   <span>Enter Manually</span>
                 </button>
               </div>
 
               <div id="location-status" class="small text-secondary mb-2 d-none"></div>
+
+              <div class="mb-3">
+                <div
+                  id="jd-report-map"
+                  class="jd-report-map-canvas"
+                  role="application"
+                  aria-label="Click on the map to select issue location"
+                ></div>
+                <div class="form-text">Click on the map to drop a location pin, or use GPS / manual coordinates.</div>
+              </div>
 
               <div id="manual-loc-fields" class="d-none">
                 <div class="row g-2 mb-3">
@@ -231,8 +264,7 @@
                 <div id="image-preview-row" class="d-flex flex-wrap gap-2 mb-2"></div>
                 <div
                   id="dropzone-trigger"
-                  class="border border-dashed rounded-3 p-3 text-center text-secondary small"
-                  style="cursor: pointer"
+                  class="border border-dashed rounded-3 p-3 text-center text-secondary small jd-cursor-pointer"
                 >
                   <i class="bi bi-camera fs-4 d-block mb-1" aria-hidden="true"></i>
                   <span>Click to add photos, or drag &amp; drop (JPG/PNG/WEBP, max 5 MB each)</span>
@@ -245,12 +277,11 @@
                   multiple
                 />
                 <div id="upload-progress" class="d-none mt-2">
-                  <div class="progress" style="height: 6px">
+                  <div class="progress jd-progress-sm">
                     <div
                       id="upload-progress-bar"
                       class="progress-bar bg-primary"
                       role="progressbar"
-                      style="width: 0%"
                     ></div>
                   </div>
                   <small class="text-secondary" id="upload-progress-label">Uploading…</small>
@@ -258,7 +289,7 @@
                 <div id="upload-error" class="text-danger small mt-1 d-none"></div>
               </div>
 
-              <div class="d-grid mt-4">
+              <div class="d-grid mt-3">
                 <button type="submit" id="submit-btn" class="jd-btn jd-btn-primary">
                   <span id="submit-label">
                     <i class="bi bi-send-fill" aria-hidden="true"></i>
@@ -274,11 +305,22 @@
                   </span>
                 </button>
               </div>
-            </form>
+            </div>
           </div>
-        </div>
+        </form>
       </div>
     </main>
+
+    <footer class="jd-footer">
+      <div class="jd-container d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="small jd-text-muted">JalDrishti · Community Water Services</div>
+        <div class="d-flex flex-wrap align-items-center gap-3 small">
+          <a href="/dashboard.html">Dashboard</a>
+          <a href="/my-reports.html">My Complaints</a>
+          <a href="/community.html">Community Issues</a>
+        </div>
+      </div>
+    </footer>
 
     <div id="jd-toast-container" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
 
@@ -288,6 +330,10 @@
     ></script>
     <script
       src="https://cdn.jsdelivr.net/npm/axios@1.6.8/dist/axios.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
       crossorigin="anonymous"
     ></script>
     <script type="module" src="/js/pages/report.js"></script>

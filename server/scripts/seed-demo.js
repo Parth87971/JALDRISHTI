@@ -68,6 +68,16 @@ export async function seedDemo() {
     });
   }
 
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const HOUR_MS = 60 * 60 * 1000;
+  const now = Date.now();
+  const monthsAgo = (n, dayOffset = 0) => {
+    const d = new Date(now);
+    d.setMonth(d.getMonth() - n);
+    d.setDate(Math.max(2, Math.min(26, d.getDate() - dayOffset)));
+    return d;
+  };
+
   const issueSpecs = [
     {
       ticketId: 'JD-DEMO-0001',
@@ -81,6 +91,7 @@ export async function seedDemo() {
       address: 'Near Balgandharva Chowk, Shivajinagar',
       wardCode: 'W-01',
       reporter: citizens[0],
+      createdAt: new Date(now - 3 * DAY_MS),
       comment: 'Crew dispatched to isolate the valve and inspect the joint.',
     },
     {
@@ -95,6 +106,7 @@ export async function seedDemo() {
       address: 'Paud Road Lane 4, Kothrud',
       wardCode: 'W-02',
       reporter: citizens[1],
+      createdAt: new Date(now - 1 * DAY_MS),
     },
     {
       ticketId: 'JD-DEMO-0003',
@@ -109,7 +121,8 @@ export async function seedDemo() {
       wardCode: 'W-03',
       reporter: citizens[0],
       resolutionNote: 'Pressure-reducing valve recalibrated and airlock cleared.',
-      resolvedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+      createdAt: new Date(now - 5 * DAY_MS),
+      resolvedAt: new Date(now - 2 * DAY_MS),
       comment: 'Supply pressure restored to normal levels after valve servicing.',
     },
     {
@@ -124,6 +137,164 @@ export async function seedDemo() {
       address: 'Datta Mandir Chowk, Viman Nagar',
       wardCode: 'W-05',
       reporter: citizens[1],
+      createdAt: new Date(now - 9 * DAY_MS),
+    },
+    {
+      ticketId: 'JD-DEMO-0005',
+      title: 'Broken service saddle on feeder line near Baner Road',
+      category: 'leakage',
+      severity: 'high',
+      status: 'resolved',
+      description:
+        'Continuous stream escaping around residential meter pit and pooling along footpath.',
+      coordinates: [73.7885, 18.5588],
+      address: 'Baner Phata, Baner',
+      wardCode: 'W-04',
+      reporter: citizens[0],
+      resolutionNote: 'Replaced brass saddle clamp and pressure-tested joint.',
+      createdAt: monthsAgo(1, 3),
+      resolvedAt: new Date(monthsAgo(1, 3).getTime() + 34 * HOUR_MS),
+    },
+    {
+      ticketId: 'JD-DEMO-0006',
+      title: 'Intermittent supply drop in Hadapsar Sector 3',
+      category: 'shortage',
+      severity: 'medium',
+      status: 'resolved',
+      description:
+        'Morning distribution lasted only 25 minutes instead of scheduled 90-minute cycle.',
+      coordinates: [73.9265, 18.5089],
+      address: 'Magarpatta Road, Hadapsar',
+      wardCode: 'W-06',
+      reporter: citizens[1],
+      resolutionNote: 'Cleared sediment screen at booster pump intake.',
+      createdAt: monthsAgo(1, 10),
+      resolvedAt: new Date(monthsAgo(1, 10).getTime() + 52 * HOUR_MS),
+    },
+    {
+      ticketId: 'JD-DEMO-0007',
+      title: 'Chlorine odor spike and cloudy water in morning cycle',
+      category: 'contamination',
+      severity: 'high',
+      status: 'resolved',
+      description:
+        'Multiple households reported strong chemical smell and fine white turbidity.',
+      coordinates: [73.849, 18.5322],
+      address: 'Model Colony, Shivajinagar',
+      wardCode: 'W-01',
+      reporter: citizens[0],
+      resolutionNote: 'Flushed dead-end main and verified chlorine residual at 0.3 ppm.',
+      createdAt: monthsAgo(2, 4),
+      resolvedAt: new Date(monthsAgo(2, 4).getTime() + 18 * HOUR_MS),
+    },
+    {
+      ticketId: 'JD-DEMO-0008',
+      title: 'Waterlogging near Karve Statue bus stop',
+      category: 'flooding',
+      severity: 'medium',
+      status: 'resolved',
+      description:
+        'Overflow from damaged chamber lid flooding slow-moving traffic lane.',
+      coordinates: [73.8145, 18.5045],
+      address: 'Karve Road, Kothrud',
+      wardCode: 'W-02',
+      reporter: citizens[1],
+      resolutionNote: 'Cleared silt trap and sealed chamber collar.',
+      createdAt: monthsAgo(2, 12),
+      resolvedAt: new Date(monthsAgo(2, 12).getTime() + 44 * HOUR_MS),
+    },
+    {
+      ticketId: 'JD-DEMO-0009',
+      title: 'No supply in high-elevation lane off Parihar Chowk',
+      category: 'shortage',
+      severity: 'low',
+      status: 'resolved',
+      description:
+        'Tail-end homes received trickle flow during evening schedule.',
+      coordinates: [73.8068, 18.5612],
+      address: 'Parihar Chowk, Aundh',
+      wardCode: 'W-03',
+      reporter: citizens[0],
+      resolutionNote: 'Balanced zone sluice valve opening by 15%.',
+      createdAt: monthsAgo(3, 5),
+      resolvedAt: new Date(monthsAgo(3, 5).getTime() + 28 * HOUR_MS),
+    },
+    {
+      ticketId: 'JD-DEMO-0010',
+      title: 'Underground hydrant leak at Symbiosis Road',
+      category: 'leakage',
+      severity: 'medium',
+      status: 'resolved',
+      description:
+        'Seepage visible through asphalt seam next to fire hydrant box.',
+      coordinates: [73.9082, 18.5655],
+      address: 'Symbiosis Road, Viman Nagar',
+      wardCode: 'W-05',
+      reporter: citizens[1],
+      resolutionNote: 'Repacked hydrant gland and restored tarmac patch.',
+      createdAt: monthsAgo(3, 14),
+      resolvedAt: new Date(monthsAgo(3, 14).getTime() + 64 * HOUR_MS),
+    },
+    {
+      ticketId: 'JD-DEMO-0011',
+      title: 'Drainage backflow near Balewadi High Street approach',
+      category: 'flooding',
+      severity: 'high',
+      status: 'in_progress',
+      description:
+        'Surcharged stormwater culvert causing pooling outside apartment gate.',
+      coordinates: [73.7812, 18.5635],
+      address: 'High Street Link, Baner',
+      wardCode: 'W-04',
+      reporter: citizens[0],
+      createdAt: monthsAgo(4, 2),
+      comment: 'Jetting crew scheduled for culvert desilting.',
+    },
+    {
+      ticketId: 'JD-DEMO-0012',
+      title: 'Rusty discoloration after overnight line maintenance',
+      category: 'contamination',
+      severity: 'low',
+      status: 'resolved',
+      description:
+        'Initial 10 minutes of morning supply carried iron sediment.',
+      coordinates: [73.9312, 18.5045],
+      address: 'Gadital, Hadapsar',
+      wardCode: 'W-06',
+      reporter: citizens[1],
+      resolutionNote: 'Opened scour valve for 20 minutes until turbidity cleared.',
+      createdAt: monthsAgo(4, 11),
+      resolvedAt: new Date(monthsAgo(4, 11).getTime() + 14 * HOUR_MS),
+    },
+    {
+      ticketId: 'JD-DEMO-0013',
+      title: 'Air-valve spitting water near University Circle',
+      category: 'leakage',
+      severity: 'low',
+      status: 'resolved',
+      description:
+        'Kinetic air valve failing to seat fully at start of pumping cycle.',
+      coordinates: [73.8295, 18.5418],
+      address: 'Ganeshkhind Road, Shivajinagar',
+      wardCode: 'W-01',
+      reporter: citizens[0],
+      resolutionNote: 'Replaced worn float seal inside air-release valve.',
+      createdAt: monthsAgo(5, 6),
+      resolvedAt: new Date(monthsAgo(5, 6).getTime() + 22 * HOUR_MS),
+    },
+    {
+      ticketId: 'JD-DEMO-0014',
+      title: 'Evening pressure drop on DP Road residential stretch',
+      category: 'shortage',
+      severity: 'medium',
+      status: 'pending',
+      description:
+        'Recurring low flow reported by 4 housing societies since last week.',
+      coordinates: [73.8125, 18.511],
+      address: 'DP Road, Kothrud',
+      wardCode: 'W-02',
+      reporter: citizens[1],
+      createdAt: new Date(now - 8 * DAY_MS),
     },
   ];
 
@@ -154,6 +325,7 @@ export async function seedDemo() {
       upvoteCount: 1,
       resolutionNote: spec.resolutionNote || '',
       resolvedAt: spec.resolvedAt || null,
+      ...(spec.createdAt ? { createdAt: spec.createdAt, updatedAt: spec.resolvedAt || spec.createdAt } : {}),
     });
 
     await StatusHistory.create({

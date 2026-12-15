@@ -70,8 +70,8 @@
                 <option value="flooding">Flooding</option>
               </select>
             </div>
-            <div class="col-sm-2 col-md-4">
-              <button type="submit" class="jd-btn jd-btn-outline jd-btn-sm w-100">
+            <div class="col-sm-4 col-md-auto">
+              <button type="submit" class="jd-btn jd-btn-outline jd-btn-sm px-4">
                 <i class="bi bi-funnel" aria-hidden="true"></i>
                 <span>Filter</span>
               </button>
@@ -81,7 +81,7 @@
 
         <!-- Loading skeleton -->
         <div id="loading-state" class="text-center py-5">
-          <div class="spinner-border text-primary" role="status" style="width: 2rem; height: 2rem">
+          <div class="spinner-border text-primary jd-spinner-md" role="status">
             <span class="visually-hidden">Loading…</span>
           </div>
           <p class="text-secondary mt-2 small">Loading your reports…</p>
@@ -108,6 +108,17 @@
         </div>
       </div>
     </main>
+
+    <footer class="jd-footer">
+      <div class="jd-container d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="small jd-text-muted">JalDrishti · Community Water Services</div>
+        <div class="d-flex flex-wrap align-items-center gap-3 small">
+          <a href="/dashboard.html">Dashboard</a>
+          <a href="/report.html">Report Issue</a>
+          <a href="/community.html">Community Issues</a>
+        </div>
+      </div>
+    </footer>
 
     <div id="jd-toast-container" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
 

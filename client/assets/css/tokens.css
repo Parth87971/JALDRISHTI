@@ -18,22 +18,22 @@
   --jd-text-2xl: 2rem;
   --jd-text-3xl: 2.75rem;
 
-  /* Brand & Ink Palette */
-  --jd-ink: #243746;
-  --jd-ink-secondary: #364d5c;
-  --jd-muted: #526876;
-  --jd-primary: #087e83;
-  --jd-primary-rgb: 8, 126, 131;
-  --jd-primary-dark: #06666a;
-  --jd-primary-soft: #e4f2f2;
-  --jd-primary-border: #b7dada;
+  /* Brand & Ink Palette (Watermelon UI warm charcoal + civic teal) */
+  --jd-ink: #1f1f1d;
+  --jd-ink-secondary: #4a4843;
+  --jd-muted: #6b6860;
+  --jd-primary: #0d6e6e;
+  --jd-primary-rgb: 13, 110, 110;
+  --jd-primary-dark: #095555;
+  --jd-primary-soft: #eef5f4;
+  --jd-primary-border: #c5dedd;
 
-  /* Surfaces & Borders */
+  /* Surfaces & Borders (Watermelon warm stone + crisp white) */
   --jd-surface: #ffffff;
-  --jd-canvas: #f2f6f8;
-  --jd-surface-subtle: #eaf0f3;
-  --jd-border: #d7e1e6;
-  --jd-border-strong: #bccbd3;
+  --jd-canvas: #f7f6f2;
+  --jd-surface-subtle: #efece6;
+  --jd-border: #e5e2da;
+  --jd-border-strong: #d4d0c5;
 
   /* Semantic: Severity */
   --jd-sev-low: #2e9e6b;
@@ -70,19 +70,19 @@
   --jd-space-16: 4rem; /* 64px */
 
   /* Shape & Radii */
-  --jd-radius-sm: 6px;
-  --jd-radius-md: 8px;
-  --jd-radius-lg: 10px;
-  --jd-radius-xl: 14px;
+  --jd-radius-sm: 8px;
+  --jd-radius-md: 10px;
+  --jd-radius-lg: 14px;
+  --jd-radius-xl: 20px;
   --jd-radius-pill: 9999px;
 
-  /* Elevation (1-px border first, soft layered shadow second) */
-  --jd-shadow-xs: 0 1px 2px rgba(11, 31, 42, 0.04);
-  --jd-shadow-sm: 0 1px 3px rgba(11, 31, 42, 0.06), 0 1px 2px rgba(11, 31, 42, 0.04);
-  --jd-shadow-md: 0 6px 18px rgba(11, 31, 42, 0.07), 0 2px 6px rgba(11, 31, 42, 0.04);
+  /* Elevation (Watermelon crisp border + tactile shadow) */
+  --jd-shadow-xs: 0 1px 2px rgba(28, 28, 26, 0.05);
+  --jd-shadow-sm: 0 2px 4px rgba(28, 28, 26, 0.05), 0 1px 2px rgba(28, 28, 26, 0.03);
+  --jd-shadow-md: 0 8px 20px rgba(28, 28, 26, 0.07), 0 2px 6px rgba(28, 28, 26, 0.04);
 
   /* Layout Dimensions */
-  --jd-container-max: 1200px;
+  --jd-container-max: 1640px;
   --jd-navbar-height: 64px;
   --jd-sidebar-width: 260px;
 

@@ -46,10 +46,45 @@
       </div>
     </header>
 
-    <main id="main-content" class="jd-main d-flex align-items-center">
-      <div class="jd-container">
-        <div class="jd-auth-wrap">
-          <section class="jd-auth-card" aria-labelledby="admin-login-title">
+    <main id="main-content" class="jd-main">
+      <div class="jd-container py-3">
+        <div class="row g-4 align-items-stretch">
+          <div class="col-lg-6 d-none d-lg-block">
+            <div class="jd-auth-aside h-100 d-flex flex-column">
+              <div class="jd-auth-photo">
+                <img
+                  src="/assets/img/auth-civic-water.jpg"
+                  alt="Modern municipal water plaza and urban canal infrastructure"
+                />
+              </div>
+              <div class="jd-auth-aside-body flex-grow-1 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="jd-section-label mb-2">Municipal Operations</div>
+                  <h2 class="h3 mb-2 jd-heading-navy">JalDrishti Administration Portal</h2>
+                  <p class="jd-text-muted mb-4">
+                    Authorized municipal staff can review incoming ward complaints, update resolution statuses, and monitor live issue maps.
+                  </p>
+                </div>
+                <ul class="list-unstyled d-grid gap-3 mb-0">
+                  <li class="d-flex align-items-start gap-2">
+                    <i class="bi bi-shield-check text-primary mt-1" aria-hidden="true"></i>
+                    <span><strong>Role-based access</strong> for municipal staff and administrators.</span>
+                  </li>
+                  <li class="d-flex align-items-start gap-2">
+                    <i class="bi bi-map text-primary mt-1" aria-hidden="true"></i>
+                    <span><strong>Live complaint map</strong> with ward and severity filtering.</span>
+                  </li>
+                  <li class="d-flex align-items-start gap-2">
+                    <i class="bi bi-list-check text-primary mt-1" aria-hidden="true"></i>
+                    <span><strong>Audit-ready history</strong> for every status transition.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="jd-auth-wrap h-100">
+              <section class="jd-auth-card h-100 d-flex flex-column justify-content-center" aria-labelledby="admin-login-title">
             <div class="mb-4">
               <div class="jd-eyebrow mb-2">
                 <i class="bi bi-shield-lock" aria-hidden="true"></i>
@@ -109,6 +144,8 @@
               <a href="/login.html" class="fw-semibold">Go to citizen sign in</a>
             </p>
           </section>
+        </div>
+          </div>
         </div>
       </div>
     </main>

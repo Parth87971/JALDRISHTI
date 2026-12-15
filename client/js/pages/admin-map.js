@@ -2,6 +2,7 @@ import { extractApiError } from '../core/api.js';
 import { requireAuthGuard } from '../core/guard.js';
 import * as adminService from '../services/admin.js';
 import { listWards } from '../services/locations.js';
+import { renderStatusBadge } from '../ui/badges.js';
 import { initAdminShell } from '../ui/sidebar.js';
 import { escapeHtml, qs } from '../utils/dom.js';
 import { formatDateTime, formatNumber } from '../utils/format.js';
@@ -10,6 +11,12 @@ let map;
 let markerLayer;
 let lastSearch = () => loadMapIssues({});
 
+const STATUS_MARKER_STYLE = {
+  pending: { color: '#b45309', fillColor: '#f59e0b' },
+  in_progress: { color: '#1d4ed8', fillColor: '#3b82f6' },
+  resolved: { color: '#047857', fillColor: '#10b981' },
+};
+
 function initMap() {
   const mapElement = qs('#jd-complaint-map');
   if (!window.L) {
@@ -17,12 +24,41 @@ function initMap() {
     mapElement.setAttribute('role', 'status');
     return;
   }
-  map = window.L.map(mapElement).setView([20.5937, 78.9629], 5);
-  window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; OpenStreetMap contributors',
-  }).addTo(map);
+  map = window.L.map(mapElement, { scrollWheelZoom: false }).setView([18.5204, 73.8567], 12);
+
+  const primaryTiles = window.L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+    {
+      maxZoom: 19,
+      attribution: 'Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin, OpenStreetMap contributors',
+    }
+  );
+
+  let switchedFallback = false;
+  primaryTiles.on('tileerror', () => {
+    if (switchedFallback) return;
+    switchedFallback = true;
+    map.removeLayer(primaryTiles);
+    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors',
+    }).addTo(map);
+  });
+
+  primaryTiles.addTo(map);
   markerLayer = window.L.layerGroup().addTo(map);
+
+  window.setTimeout(() => map?.invalidateSize(), 360);
+  window.addEventListener('resize', () => map?.invalidateSize());
+
+  map.on('click', (event) => {
+    const latInput = qs('#jd-nearby-lat');
+    const lngInput = qs('#jd-nearby-lng');
+    if (latInput && lngInput) {
+      latInput.value = event.latlng.lat.toFixed(5);
+      lngInput.value = event.latlng.lng.toFixed(5);
+    }
+  });
 }
 
 function renderMarkers(issues) {
@@ -33,15 +69,21 @@ function renderMarkers(issues) {
     if (!Number.isFinite(issue.latitude) || !Number.isFinite(issue.longitude)) continue;
     const position = [issue.latitude, issue.longitude];
     coordinates.push(position);
+    const markerStyle = STATUS_MARKER_STYLE[issue.status] || {
+      color: '#06666a',
+      fillColor: '#087e83',
+    };
+    const issueHref = `/admin/issue.html?id=${encodeURIComponent(issue.id || issue._id || '')}`;
     const popup = `
       <strong>${escapeHtml(issue.title || 'Complaint')}</strong><br />
-      ${escapeHtml(issue.ticketId || 'Ticket unavailable')} · ${escapeHtml(issue.status || 'pending')}<br />
-      ${escapeHtml(issue.wardName || 'Unassigned')}
+      <span>${escapeHtml(issue.ticketId || 'Ticket unavailable')} · ${escapeHtml((issue.status || 'pending').replaceAll('_', ' '))}</span><br />
+      <span>${escapeHtml(issue.wardName || 'Unassigned')}</span><br />
+      <a href="${issueHref}">Review complaint</a>
     `;
     window.L.circleMarker(position, {
       radius: 8,
-      color: '#06666a',
-      fillColor: '#087e83',
+      color: markerStyle.color,
+      fillColor: markerStyle.fillColor,
       fillOpacity: 0.9,
       weight: 2,
     })
@@ -49,13 +91,13 @@ function renderMarkers(issues) {
       .addTo(markerLayer);
   }
   if (coordinates.length > 1) {
-    map.fitBounds(coordinates, { padding: [24, 24], maxZoom: 14 });
+    map.fitBounds(coordinates, { padding: [32, 32], maxZoom: 14 });
   } else if (coordinates.length === 1) {
     map.setView(coordinates[0], 14);
   } else {
-    map.setView([20.5937, 78.9629], 5);
+    map.setView([18.5204, 73.8567], 12);
   }
-  window.setTimeout(() => map.invalidateSize(), 0);
+  window.setTimeout(() => map?.invalidateSize(), 360);
 }
 
 function renderResults(issues) {
@@ -80,8 +122,8 @@ function renderResults(issues) {
             .map(
               (issue) => `
                 <tr>
-                  <td data-label="Ticket / complaint"><div class="fw-semibold">${escapeHtml(issue.title || 'Untitled complaint')}</div><div class="jd-text-xs jd-text-muted">${escapeHtml(issue.ticketId || 'Ticket unavailable')}</div></td>
-                  <td data-label="Status"><span class="jd-badge jd-badge-status-${escapeHtml(issue.status || 'pending')}">${escapeHtml((issue.status || 'pending').replaceAll('_', ' '))}</span></td>
+                  <td data-label="Ticket / complaint"><a href="/admin/issue.html?id=${encodeURIComponent(issue.id || issue._id || '')}" class="fw-semibold text-decoration-none">${escapeHtml(issue.title || 'Untitled complaint')}</a><div class="jd-text-xs jd-text-muted">${escapeHtml(issue.ticketId || 'Ticket unavailable')}</div></td>
+                  <td data-label="Status">${renderStatusBadge(issue.status || 'pending')}</td>
                   <td data-label="Ward">${escapeHtml(issue.wardName || 'Unassigned')}</td>
                   <td data-label="Coordinates">${Number(issue.latitude).toFixed(5)}, ${Number(issue.longitude).toFixed(5)}${Number.isFinite(issue.distanceKm) ? ` · ${issue.distanceKm} km away` : ''}</td>
                   <td data-label="Received" class="jd-text-xs jd-text-muted">${escapeHtml(formatDateTime(issue.createdAt))}</td>
@@ -169,7 +211,7 @@ async function initPage() {
       wards
         .map(
           (ward) =>
-            `<option value="${escapeHtml(ward.id)}">${escapeHtml(ward.code || ward.name)}</option>`
+            `<option value="${escapeHtml(ward.id || ward._id)}">${escapeHtml(ward.code ? `${ward.code} — ${ward.name}` : ward.name)}</option>`
         )
         .join('')
     );
@@ -177,9 +219,8 @@ async function initPage() {
     qs('#jd-map-error').textContent = 'Ward filter options are temporarily unavailable.';
     qs('#jd-map-error').classList.remove('d-none');
   }
-  qs('#jd-map-filter-form').addEventListener('submit', (event) => {
-    event.preventDefault();
-    const form = event.currentTarget;
+  const submitFilters = () => {
+    const form = qs('#jd-map-filter-form');
     qs('#jd-map-end').setCustomValidity('');
     if (form.startDate.value && form.endDate.value && form.startDate.value > form.endDate.value) {
       qs('#jd-map-end').setCustomValidity('End date must be on or after start date.');
@@ -193,7 +234,17 @@ async function initPage() {
       startDate: form.startDate.value,
       endDate: form.endDate.value,
     });
+  };
+
+  qs('#jd-map-filter-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitFilters();
   });
+  ['#jd-map-status', '#jd-map-category', '#jd-map-ward', '#jd-map-start', '#jd-map-end'].forEach(
+    (selector) => {
+      qs(selector).addEventListener('change', submitFilters);
+    }
+  );
   ['#jd-map-start', '#jd-map-end'].forEach((selector) => {
     qs(selector).addEventListener('input', () => qs('#jd-map-end').setCustomValidity(''));
   });

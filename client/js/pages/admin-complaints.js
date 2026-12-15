@@ -2,6 +2,7 @@ import { extractApiError } from '../core/api.js';
 import { requireAuthGuard } from '../core/guard.js';
 import * as adminService from '../services/admin.js';
 import { listWards } from '../services/locations.js';
+import { renderStatusBadge } from '../ui/badges.js';
 import { initAdminShell } from '../ui/sidebar.js';
 import { showToast } from '../ui/toast.js';
 import { escapeHtml, qs } from '../utils/dom.js';
@@ -54,7 +55,7 @@ function renderIssues(issues) {
                         ${nextStatuses.map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}
                       </select>
                       <label class="visually-hidden" for="note-${escapeHtml(issue.id)}">Status note for ${escapeHtml(issue.ticketId)}</label>
-                      <input id="note-${escapeHtml(issue.id)}" class="form-control form-control-sm mb-1" data-status-note maxlength="500" placeholder="Resolution note (required to resolve)" />
+                      <input id="note-${escapeHtml(issue.id)}" class="form-control form-control-sm mb-1" data-status-note maxlength="500" placeholder="Resolution note..." />
                       <button type="submit" class="jd-btn jd-btn-primary jd-btn-sm w-100">Save status</button>
                     </form>
                   `
@@ -66,9 +67,9 @@ function renderIssues(issues) {
                     <div class="fw-semibold"><a href="/admin/issue.html?id=${encodeURIComponent(issue.id)}">${escapeHtml(issue.title || 'Untitled complaint')}</a></div>
                     <div class="jd-text-xs jd-text-muted">${escapeHtml(issue.ticketId || 'Ticket unavailable')}</div>
                   </td>
-                  <td data-label="Category">${escapeHtml(issue.category || '—')}</td>
+                  <td data-label="Category" class="text-capitalize">${escapeHtml(issue.category || '—')}</td>
                   <td data-label="Ward">${escapeHtml(issue.wardName || 'Unassigned')}</td>
-                  <td data-label="Status"><span class="jd-badge jd-badge-status-${escapeHtml(issue.status || 'pending')}">${escapeHtml((issue.status || 'pending').replaceAll('_', ' '))}</span></td>
+                  <td data-label="Status">${renderStatusBadge(issue.status || 'pending')}</td>
                   <td data-label="Received" class="jd-text-xs jd-text-muted">${escapeHtml(formatDateTime(issue.createdAt))}</td>
                   <td data-label="Update status">${statusControl}</td>
                 </tr>
@@ -165,7 +166,7 @@ async function initPage() {
       wards
         .map(
           (ward) =>
-            `<option value="${escapeHtml(ward.id)}">${escapeHtml(ward.code || ward.name)}</option>`
+            `<option value="${escapeHtml(ward.id)}">${escapeHtml(ward.code ? `${ward.code} — ${ward.name}` : ward.name)}</option>`
         )
         .join('')
     );

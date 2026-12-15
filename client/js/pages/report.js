@@ -11,6 +11,102 @@ const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 let uploadedImages = []; // { url, publicId, width, height, name }
 let currentLat = null;
 let currentLng = null;
+let wardsList = [];
+let reportMap = null;
+let reportPin = null;
+
+function setReportPin(lat, lng, { animate = true } = {}) {
+  if (!reportMap || !window.L || !Number.isFinite(lat) || !Number.isFinite(lng)) return;
+  if (!reportPin) {
+    const pinIcon = window.L.divIcon({
+      className: 'jd-map-pin-wrap',
+      html: '<span class="jd-map-pin" aria-hidden="true"></span>',
+      iconSize: [24, 24],
+      iconAnchor: [12, 12],
+    });
+    reportPin = window.L.marker([lat, lng], { draggable: true, icon: pinIcon }).addTo(reportMap);
+    reportPin.on('dragend', () => {
+      const pos = reportPin.getLatLng();
+      currentLat = parseFloat(pos.lat.toFixed(6));
+      currentLng = parseFloat(pos.lng.toFixed(6));
+      qs('#lat-hidden').value = currentLat;
+      qs('#lng-hidden').value = currentLng;
+      qs('#lat').value = currentLat;
+      qs('#lng').value = currentLng;
+      qs('#coords-error').classList.add('d-none');
+      prefillAddressFromCoords(currentLat, currentLng);
+    });
+  } else {
+    reportPin.setLatLng([lat, lng]);
+  }
+  const targetZoom = Math.max(reportMap.getZoom(), 15);
+  if (animate) {
+    reportMap.flyTo([lat, lng], targetZoom, { duration: 0.85, easeLinearity: 0.25 });
+  } else {
+    reportMap.setView([lat, lng], targetZoom);
+  }
+}
+
+async function prefillAddressFromCoords(lat, lng) {
+  const addressInput = qs('#address');
+  if (!addressInput || addressInput.value.trim()) return;
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`,
+      { headers: { Accept: 'application/json' } }
+    );
+    if (!res.ok) return;
+    const data = await res.json();
+    const a = data?.address || {};
+    const parts = [a.road || a.pedestrian || a.neighbourhood, a.suburb || a.city_district || a.city]
+      .filter(Boolean)
+      .slice(0, 2);
+    if (parts.length && !addressInput.value.trim()) {
+      addressInput.value = parts.join(', ').slice(0, 200);
+    }
+  } catch {
+    // Reverse geocoding is best-effort only
+  }
+}
+
+function initReportMap(showLocStatus) {
+  const mapEl = qs('#jd-report-map');
+  if (!mapEl || !window.L) return;
+  reportMap = window.L.map(mapEl, { scrollWheelZoom: false }).setView([18.5204, 73.8567], 12);
+  const primaryTiles = window.L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+    {
+      maxZoom: 19,
+      attribution: 'Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin, OpenStreetMap contributors',
+    }
+  );
+  let switched = false;
+  primaryTiles.on('tileerror', () => {
+    if (switched) return;
+    switched = true;
+    reportMap.removeLayer(primaryTiles);
+    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors',
+    }).addTo(reportMap);
+  });
+  primaryTiles.addTo(reportMap);
+
+  reportMap.on('click', (event) => {
+    currentLat = parseFloat(event.latlng.lat.toFixed(6));
+    currentLng = parseFloat(event.latlng.lng.toFixed(6));
+    qs('#lat-hidden').value = currentLat;
+    qs('#lng-hidden').value = currentLng;
+    qs('#lat').value = currentLat;
+    qs('#lng').value = currentLng;
+    setReportPin(currentLat, currentLng);
+    showLocStatus(`Location pinned on map: ${currentLat}, ${currentLng} (drag pin to adjust)`, 'success');
+    qs('#coords-error').classList.add('d-none');
+    prefillAddressFromCoords(currentLat, currentLng);
+  });
+
+  window.setTimeout(() => reportMap?.invalidateSize(), 360);
+}
 
 initNavbar('report');
 
@@ -22,14 +118,24 @@ initNavbar('report');
 
 async function loadWards() {
   try {
-    const wards = await listWards();
+    wardsList = await listWards();
     const select = qs('#wardId');
-    for (const ward of wards) {
+    for (const ward of wardsList) {
       const opt = document.createElement('option');
       opt.value = ward.id || ward._id;
       opt.textContent = `Ward ${ward.code || ''} – ${ward.name}`;
       select.appendChild(opt);
     }
+    select.addEventListener('change', () => {
+      const selected = wardsList.find((w) => (w.id || w._id) === select.value);
+      const coords = selected?.centroid?.coordinates;
+      if (reportMap && Array.isArray(coords) && coords.length === 2) {
+        const [lng, lat] = coords.map(Number);
+        if (Number.isFinite(lat) && Number.isFinite(lng)) {
+          reportMap.flyTo([lat, lng], 14, { duration: 0.75 });
+        }
+      }
+    });
   } catch {
     // wards are optional — ignore load failure
   }
@@ -55,38 +161,175 @@ function initForm() {
     descCount.textContent = descTextarea.value.length;
   });
 
-  // GPS
-  gpsBtn.addEventListener('click', () => {
-    if (!navigator.geolocation) {
-      showLocStatus('GPS not supported by your browser. Enter manually.', 'warning');
-      showManualFields(true);
+  initReportMap(showLocStatus);
+
+  // Exact GPS + Area Search (never overwrites with wrong city-center approximation)
+  const applyLocation = (lat, lng, message, tone = 'success', { skipPrefill = false } = {}) => {
+    currentLat = parseFloat(Number(lat).toFixed(6));
+    currentLng = parseFloat(Number(lng).toFixed(6));
+    qs('#lat-hidden').value = currentLat;
+    qs('#lng-hidden').value = currentLng;
+    qs('#lat').value = currentLat;
+    qs('#lng').value = currentLng;
+    qs('#coords-error').classList.add('d-none');
+    setReportPin(currentLat, currentLng, { animate: true });
+    showLocStatus(message, tone);
+    if (!skipPrefill) prefillAddressFromCoords(currentLat, currentLng);
+    showManualFields(false);
+    gpsBtn.disabled = false;
+    gpsBtn.innerHTML =
+      '<i class="bi bi-geo-alt-fill" aria-hidden="true"></i> <span>Update GPS Location</span>';
+  };
+
+  const searchAddressOnMap = async () => {
+    const query = qs('#address')?.value.trim();
+    const searchBtn = qs('#address-search-btn');
+    if (!query || query.length < 2) {
+      showLocStatus('Enter an area, street, or landmark (e.g. Alandi, Pune) to find it on the map.', 'warning');
+      qs('#address')?.focus();
       return;
     }
+    if (searchBtn) searchBtn.disabled = true;
+    showLocStatus(`Searching map for "${query}"…`, 'secondary');
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=in&limit=1&q=${encodeURIComponent(query)}`;
+      const res = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error('Search service unavailable');
+      const results = await res.json();
+      if (!Array.isArray(results) || !results.length) {
+        showLocStatus(`Could not find "${query}". Try adding city name (e.g. "Alandi, Pune") or click on the map.`, 'warning');
+        return;
+      }
+      const match = results[0];
+      const lat = Number(match.lat);
+      const lng = Number(match.lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) throw new Error('Invalid coordinates');
+      applyLocation(
+        lat,
+        lng,
+        `Pinned ${match.display_name.split(',').slice(0, 3).join(',')} (${lat.toFixed(5)}, ${lng.toFixed(5)}) — drag pin to fine-tune.`,
+        'success',
+        { skipPrefill: true }
+      );
+    } catch {
+      showLocStatus('Address search failed. Click directly on the map or enter coordinates manually.', 'warning');
+    } finally {
+      if (searchBtn) searchBtn.disabled = false;
+    }
+  };
+
+  qs('#address-search-btn')?.addEventListener('click', searchAddressOnMap);
+  qs('#address')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      searchAddressOnMap();
+    }
+  });
+
+  const requestNetworkGps = () =>
+    new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: false,
+        maximumAge: 300000,
+        timeout: 12000,
+      });
+    });
+
+  const requestWatchGps = () =>
+    new Promise((resolve, reject) => {
+      let settled = false;
+      const watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          if (settled) return;
+          settled = true;
+          navigator.geolocation.clearWatch(watchId);
+          resolve(pos);
+        },
+        (err) => {
+          if (settled) return;
+          settled = true;
+          navigator.geolocation.clearWatch(watchId);
+          reject(err);
+        },
+        { enableHighAccuracy: false, maximumAge: 300000, timeout: 5000 }
+      );
+      window.setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          navigator.geolocation.clearWatch(watchId);
+          reject(new Error('Location lookup timed out'));
+        }
+      }, 5200);
+    });
+
+  const detectExactLocation = async () => {
+    if (!navigator.geolocation) {
+      showLocStatus(
+        'Browser geolocation is unavailable. Type your area above (e.g. Alandi, Pune) and click "Find on Map", or click the map.',
+        'warning'
+      );
+      return;
+    }
+
     gpsBtn.disabled = true;
     gpsBtn.innerHTML =
-      '<span class="spinner-border spinner-border-sm me-1"></span>Getting location…';
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        currentLat = parseFloat(pos.coords.latitude.toFixed(6));
-        currentLng = parseFloat(pos.coords.longitude.toFixed(6));
-        qs('#lat-hidden').value = currentLat;
-        qs('#lng-hidden').value = currentLng;
-        showLocStatus(`📍 GPS location acquired: ${currentLat}, ${currentLng}`, 'success');
-        showManualFields(false);
-        gpsBtn.disabled = false;
-        gpsBtn.innerHTML =
-          '<i class="bi bi-geo-alt-fill" aria-hidden="true"></i> <span>Update GPS Location</span>';
-      },
-      () => {
-        showLocStatus('GPS denied or unavailable. Please enter coordinates manually.', 'warning');
-        showManualFields(true);
-        gpsBtn.disabled = false;
-        gpsBtn.innerHTML =
-          '<i class="bi bi-geo-alt-fill" aria-hidden="true"></i> <span>Use My GPS Location</span>';
-      },
-      { timeout: 10000 }
-    );
-  });
+      '<span class="spinner-border spinner-border-sm me-1"></span>Detecting exact location…';
+
+    try {
+      let pos;
+      try {
+        pos = await requestNetworkGps();
+      } catch (firstErr) {
+        if (firstErr?.code === 1) throw firstErr;
+        pos = await requestWatchGps();
+      }
+      const acc = Number.isFinite(pos.coords.accuracy)
+        ? ` (±${Math.round(pos.coords.accuracy)}m)`
+        : '';
+      applyLocation(
+        pos.coords.latitude,
+        pos.coords.longitude,
+        `Exact location detected: ${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}${acc}`
+      );
+    } catch (err) {
+      gpsBtn.disabled = false;
+      gpsBtn.innerHTML =
+        '<i class="bi bi-geo-alt-fill" aria-hidden="true"></i> <span>Use My GPS Location</span>';
+
+      if (err?.code === 1) {
+        let permState = 'prompt';
+        try {
+          if (navigator.permissions?.query) {
+            const perm = await navigator.permissions.query({ name: 'geolocation' });
+            permState = perm.state;
+          }
+        } catch {
+          // Ignore permissions API errors
+        }
+
+        if (permState === 'granted') {
+          showLocStatus(
+            'Site permission is Allowed, but Chrome/Windows OS blocked the location fix ("User denied Geolocation"). Fully close Chrome (or run chrome://restart) after enabling Windows Location, or type your area (e.g. "Alandi, Pune") and click "Find on Map".',
+            'warning'
+          );
+        } else {
+          showLocStatus(
+            'Location permission was denied in Chrome. Click the icon left of localhost:5000 → Allow Location, or type your area (e.g. "Alandi, Pune") and click "Find on Map".',
+            'warning'
+          );
+        }
+        return;
+      }
+
+      const reason = err?.message ? ` (${err.message})` : '';
+      showLocStatus(
+        `Device GPS unavailable${reason}. Type your area (e.g. "Alandi, Pune") and click "Find on Map", or click directly on the map.`,
+        'warning'
+      );
+    }
+  };
+
+  gpsBtn.addEventListener('click', detectExactLocation);
 
   // Manual location toggle
   manualBtn.addEventListener('click', () => {
@@ -101,6 +344,9 @@ function initForm() {
       if (field === 'lat') currentLat = isNaN(val) ? null : val;
       else currentLng = isNaN(val) ? null : val;
       qs(`#${field}-hidden`).value = isNaN(val) ? '' : val;
+      if (Number.isFinite(currentLat) && Number.isFinite(currentLng)) {
+        setReportPin(currentLat, currentLng);
+      }
     });
   });
 

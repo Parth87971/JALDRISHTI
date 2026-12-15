@@ -11,19 +11,23 @@
 
 .jd-main {
   flex: 1 0 auto;
-  padding-block: var(--jd-space-8);
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding-block: var(--jd-space-6);
 }
 
 .jd-container {
   width: 100%;
+  min-width: 0;
   max-width: var(--jd-container-max);
   margin-inline: auto;
-  padding-inline: var(--jd-space-4);
+  padding-inline: clamp(1rem, 2.2vw, 2rem);
 }
 
 @media (min-width: 768px) {
   .jd-container {
-    padding-inline: var(--jd-space-6);
+    padding-inline: clamp(1.25rem, 2.5vw, 2.25rem);
   }
 }
 
@@ -95,7 +99,12 @@
   .jd-nav-links {
     flex-direction: row;
     align-items: center;
-    gap: var(--jd-space-1);
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: var(--jd-radius-pill);
+    background-color: #f3f1ec;
+    border: 1px solid #e6e3db;
+    box-shadow: inset 0 1px 2px rgba(28, 28, 26, 0.04);
   }
 }
 
@@ -103,26 +112,33 @@
   display: inline-flex;
   align-items: center;
   gap: var(--jd-space-2);
-  padding: var(--jd-space-2) var(--jd-space-3);
-  min-height: 44px;
-  border-radius: var(--jd-radius-md);
-  color: var(--jd-ink-secondary);
+  padding: 0.45rem 0.9rem;
+  min-height: 36px;
+  border-radius: var(--jd-radius-pill);
+  border: 1px solid transparent;
+  color: var(--jd-muted);
   font-size: var(--jd-text-sm);
   font-weight: 500;
   text-decoration: none;
   transition:
     background-color var(--jd-duration-fast) var(--jd-ease-out),
-    color var(--jd-duration-fast) var(--jd-ease-out);
+    color var(--jd-duration-fast) var(--jd-ease-out),
+    box-shadow var(--jd-duration-fast) var(--jd-ease-out),
+    transform 0.18s var(--jd-ease-out);
 }
 
 .jd-nav-link:hover {
-  background-color: var(--jd-surface-subtle);
   color: var(--jd-ink);
+  background-color: rgba(255, 255, 255, 0.55);
 }
 
 .jd-nav-link.is-active {
-  background-color: var(--jd-primary-soft);
-  color: var(--jd-primary-dark);
+  background: linear-gradient(180deg, #ffffff 0%, #faf9f6 100%);
+  color: var(--jd-ink);
+  border-color: rgba(229, 226, 218, 0.9);
+  box-shadow:
+    0 1px 3px rgba(28, 28, 26, 0.08),
+    0 1px 1px rgba(28, 28, 26, 0.04);
   font-weight: 600;
 }
 
@@ -147,7 +163,12 @@
 .jd-admin-shell {
   min-height: 100vh;
   display: flex;
-  background-color: var(--jd-canvas);
+  flex-direction: column;
+  background-color: transparent;
+}
+
+#jd-admin-sidebar-mount:empty {
+  display: none;
 }
 
 .jd-admin-sidebar {
@@ -281,6 +302,11 @@
 
 .jd-admin-main {
   flex: 1 1 auto;
+  width: 100%;
+  max-width: var(--jd-container-max);
+  margin-inline: auto;
+  min-width: 0;
+  overflow-x: clip;
   padding: var(--jd-space-6) var(--jd-space-4);
 }
 

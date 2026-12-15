@@ -34,9 +34,9 @@
   <body class="jd-page-shell">
     <a class="jd-skip-link" href="#main-content">Skip to main content</a>
     <div class="jd-government-strip">
-      <div class="jd-container">
+      <div class="jd-container d-flex justify-content-between align-items-center">
         <span>Official civic water services portal</span>
-        <span>Accessible services for every ward</span>
+        <span class="d-none d-sm-inline">Accessible services for every ward</span>
       </div>
     </div>
     <div id="jd-navbar-mount"></div>
@@ -44,15 +44,63 @@
     <main id="main-content" class="jd-main">
       <div class="jd-container">
         <section class="jd-portal-hero" aria-labelledby="portal-heading">
-          <div class="jd-section-label mb-3">JalDrishti · Community Water Services</div>
-          <h1 id="portal-heading">Water concerns deserve clear answers.</h1>
-          <p>
-            Report water service issues in your area and follow progress through a shared,
-            transparent civic process.
-          </p>
+          <div class="row g-4 align-items-center">
+            <div class="col-lg-7">
+              <div class="jd-section-label mb-2">JalDrishti · Community Water Services</div>
+              <h1 id="portal-heading">Water concerns deserve clear answers.</h1>
+              <p class="mb-4">
+                Report water service issues in your area and follow progress through a shared,
+                transparent civic process.
+              </p>
+              <div class="d-flex flex-wrap gap-2" id="jd-hero-actions">
+                <a href="/login.html" class="jd-btn jd-btn-primary">
+                  <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+                  <span>Citizen sign in</span>
+                </a>
+                <a href="/register.html" class="jd-btn jd-btn-outline">
+                  <i class="bi bi-person-plus" aria-hidden="true"></i>
+                  <span>Create an account</span>
+                </a>
+              </div>
+            </div>
+            <div class="col-lg-5">
+              <aside class="jd-hero-snapshot" aria-label="Live civic water snapshot">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                  <span class="jd-section-label mb-0">Live Civic Snapshot</span>
+                  <span class="badge text-bg-light border">Updated live</span>
+                </div>
+                <div class="row g-3" id="jd-hero-metrics">
+                  <div class="col-6">
+                    <div class="jd-snapshot-stat">
+                      <span class="jd-snapshot-value" data-metric="total">—</span>
+                      <span class="jd-snapshot-label">Total Reports</span>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="jd-snapshot-stat">
+                      <span class="jd-snapshot-value" data-metric="resolved">—</span>
+                      <span class="jd-snapshot-label">Resolved</span>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="jd-snapshot-stat">
+                      <span class="jd-snapshot-value" data-metric="active">—</span>
+                      <span class="jd-snapshot-label">Active / Open</span>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="jd-snapshot-stat">
+                      <span class="jd-snapshot-value" data-metric="resolutionRate">—</span>
+                      <span class="jd-snapshot-label">Resolution Rate</span>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
         </section>
 
-        <section class="py-5" aria-labelledby="choose-portal-heading">
+        <section class="py-4" aria-labelledby="choose-portal-heading">
           <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
             <div>
               <div class="jd-section-label mb-2">Choose a portal</div>
@@ -61,17 +109,51 @@
           </div>
           <div class="row g-4">
             <div class="col-lg-6">
-              <article class="jd-portal-choice">
-                <div class="jd-portal-choice-icon" aria-hidden="true">
-                  <i class="bi bi-person-lines-fill"></i>
+              <article class="jd-portal-choice d-flex flex-column">
+                <div class="jd-portal-preview mb-3" aria-hidden="true">
+                  <div class="jd-preview-chrome">
+                    <span class="jd-preview-dots"><i></i><i></i><i></i></span>
+                    <span class="jd-preview-url">Citizen Ticket · JD-DEMO-0001</span>
+                    <span class="jd-badge jd-badge-status-in_progress">In Progress</span>
+                  </div>
+                  <div class="jd-preview-body">
+                    <div class="jd-preview-ticket">
+                      <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                          <div class="fw-semibold small text-dark">Main pipe leakage near JM Road</div>
+                          <div class="jd-text-xs jd-text-muted">Ward 01 · Shivajinagar · High Severity</div>
+                        </div>
+                        <span class="jd-badge jd-badge-sev-high"><span class="jd-badge-dot"></span>High</span>
+                      </div>
+                      <div class="jd-preview-steps">
+                        <div class="jd-preview-step is-done">
+                          <i class="bi bi-check-circle-fill"></i>
+                          <span>Submitted</span>
+                        </div>
+                        <div class="jd-preview-step is-active">
+                          <i class="bi bi-arrow-repeat"></i>
+                          <span>Crew Dispatched</span>
+                        </div>
+                        <div class="jd-preview-step">
+                          <i class="bi bi-circle"></i>
+                          <span>Resolved</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div class="jd-section-label mb-2">Citizen portal</div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <span class="jd-portal-choice-badge">
+                    <i class="bi bi-person-lines-fill" aria-hidden="true"></i>
+                  </span>
+                  <span class="jd-section-label mb-0">Citizen portal</span>
+                </div>
                 <h2>Report and track a water issue</h2>
-                <p>
-                  Submit a local complaint, add location details, and review updates to your
-                  reports.
+                <p class="flex-grow-1">
+                  Pinpoint leakages, shortages, or contamination on the ward map, attach photos, and
+                  follow every status update from submission to resolution.
                 </p>
-                <div class="d-flex flex-wrap gap-2">
+                <div class="d-flex flex-wrap gap-2 mt-2">
                   <a href="/login.html" class="jd-btn jd-btn-primary">
                     <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
                     <span>Citizen sign in</span>
@@ -81,31 +163,105 @@
               </article>
             </div>
             <div class="col-lg-6">
-              <article class="jd-portal-choice jd-portal-choice-admin">
-                <div class="jd-portal-choice-icon" aria-hidden="true">
-                  <i class="bi bi-building-gear"></i>
+              <article class="jd-portal-choice jd-portal-choice-admin d-flex flex-column">
+                <div class="jd-portal-preview jd-portal-preview-admin mb-3" aria-hidden="true">
+                  <div class="jd-preview-chrome">
+                    <span class="jd-preview-dots"><i></i><i></i><i></i></span>
+                    <span class="jd-preview-url">Admin Console · Ward Queue</span>
+                    <span class="jd-badge jd-badge-status-resolved"><span class="jd-badge-dot"></span>API Healthy</span>
+                  </div>
+                  <div class="jd-preview-body">
+                    <div class="jd-preview-rows">
+                      <div class="jd-preview-row">
+                        <div>
+                          <span class="jd-mono jd-text-xs jd-text-muted">W-01</span>
+                          <span class="small fw-medium ms-2">Shivajinagar</span>
+                        </div>
+                        <span class="jd-badge jd-badge-status-in_progress">In Progress</span>
+                      </div>
+                      <div class="jd-preview-row">
+                        <div>
+                          <span class="jd-mono jd-text-xs jd-text-muted">W-02</span>
+                          <span class="small fw-medium ms-2">Kothrud</span>
+                        </div>
+                        <span class="jd-badge jd-badge-status-pending">Pending</span>
+                      </div>
+                      <div class="jd-preview-row">
+                        <div>
+                          <span class="jd-mono jd-text-xs jd-text-muted">W-03</span>
+                          <span class="small fw-medium ms-2">Aundh</span>
+                        </div>
+                        <span class="jd-badge jd-badge-status-resolved">Resolved</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div class="jd-section-label mb-2">Administration portal</div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <span class="jd-portal-choice-badge jd-portal-choice-badge-admin">
+                    <i class="bi bi-building-gear" aria-hidden="true"></i>
+                  </span>
+                  <span class="jd-section-label mb-0">Administration portal</span>
+                </div>
                 <h2>Manage civic service operations</h2>
-                <p>
-                  Authorized municipal staff can access account administration and available tools.
+                <p class="flex-grow-1">
+                  Authorized municipal staff can inspect geo-mapped complaints, filter by ward and
+                  severity, update resolution notes, and manage user accounts.
                 </p>
-                <a href="/admin/login.html" class="jd-btn jd-btn-outline">
-                  <i class="bi bi-shield-lock" aria-hidden="true"></i>
-                  <span>Administrator sign in</span>
-                </a>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                  <a href="/admin/login.html" class="jd-btn jd-btn-outline">
+                    <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                    <span>Administrator sign in</span>
+                  </a>
+                </div>
               </article>
             </div>
           </div>
         </section>
 
-        <section class="pb-5" aria-labelledby="service-note-heading">
-          <div class="jd-data-note">
-            <h2 id="service-note-heading" class="h6 mb-1">Using JalDrishti</h2>
-            <p class="small mb-0">
-              Sign in to submit and track a complaint. Account access is protected; administrator
-              accounts are provisioned by authorized staff.
-            </p>
+        <section class="pb-5" aria-labelledby="how-it-works-heading">
+          <div class="jd-card p-4">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div>
+                <div class="jd-section-label mb-1">Transparent civic workflow</div>
+                <h2 id="how-it-works-heading" class="h5 mb-0">How JalDrishti works</h2>
+              </div>
+              <span class="jd-text-xs jd-text-muted">Protected access · Real-time ward tracking</span>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div class="jd-workflow-step">
+                  <span class="jd-workflow-num">01</span>
+                  <div>
+                    <h3 class="h6 mb-1">Pin &amp; submit</h3>
+                    <p class="small jd-text-muted mb-0">
+                      Log the water issue with GPS coordinates, ward details, and optional photo evidence.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="jd-workflow-step">
+                  <span class="jd-workflow-num">02</span>
+                  <div>
+                    <h3 class="h6 mb-1">Ward triage</h3>
+                    <p class="small jd-text-muted mb-0">
+                      Municipal staff review incoming tickets on the live map and prioritize by severity.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="jd-workflow-step">
+                  <span class="jd-workflow-num">03</span>
+                  <div>
+                    <h3 class="h6 mb-1">Verified resolution</h3>
+                    <p class="small jd-text-muted mb-0">
+                      Every status update is recorded with timestamps and operational notes for accountability.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </div>

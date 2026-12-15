@@ -2,6 +2,7 @@ import { extractApiError } from '../core/api.js';
 import { requireAuthGuard } from '../core/guard.js';
 import * as adminService from '../services/admin.js';
 import { getServiceHealth } from '../services/health.js';
+import { renderStatusBadge } from '../ui/badges.js';
 import { initAdminShell } from '../ui/sidebar.js';
 import { escapeHtml, qs } from '../utils/dom.js';
 import { formatDateTime, formatNumber } from '../utils/format.js';
@@ -37,15 +38,15 @@ function renderRecentComplaints(issues = []) {
             .map(
               (issue) => `
                 <tr>
-                  <td>${escapeHtml(issue.ticketId || '—')}</td>
+                  <td class="text-nowrap jd-mono small">${escapeHtml(issue.ticketId || '—')}</td>
                   <td>
                     <a href="/admin/complaints.html?search=${encodeURIComponent(issue.ticketId || '')}">
                       ${escapeHtml(issue.title || 'Untitled complaint')}
                     </a>
                   </td>
-                  <td><span class="jd-badge jd-badge-status-${escapeHtml(issue.status || 'pending')}">${escapeHtml((issue.status || 'pending').replaceAll('_', ' '))}</span></td>
-                  <td>${escapeHtml(issue.wardName || 'Unassigned')}</td>
-                  <td>${escapeHtml(formatDateTime(issue.createdAt))}</td>
+                  <td class="text-nowrap">${renderStatusBadge(issue.status || 'pending')}</td>
+                  <td class="text-nowrap">${escapeHtml(issue.wardName || 'Unassigned')}</td>
+                  <td class="text-nowrap jd-text-xs jd-text-muted">${escapeHtml(formatDateTime(issue.createdAt))}</td>
                 </tr>
               `
             )
@@ -124,13 +125,13 @@ async function loadServiceHealth() {
     const health = await getServiceHealth();
     pills.forEach((pill) => {
       pill.className = 'jd-badge jd-badge-status-resolved';
-      pill.innerHTML = '<span class="jd-badge-dot" aria-hidden="true"></span>Available';
+      pill.innerHTML = '<span class="jd-badge-dot" aria-hidden="true"></span>API Healthy';
     });
     detail.textContent = `Environment: ${health.environment} · Checked ${formatDateTime(health.timestamp)}`;
   } catch (error) {
     pills.forEach((pill) => {
       pill.className = 'jd-badge jd-badge-sev-high';
-      pill.innerHTML = '<span class="jd-badge-dot" aria-hidden="true"></span>Unavailable';
+      pill.innerHTML = '<span class="jd-badge-dot" aria-hidden="true"></span>API Unavailable';
     });
     detail.textContent = `Service health could not be verified (${error.message}).`;
   }

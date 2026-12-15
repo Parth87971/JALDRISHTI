@@ -6,6 +6,7 @@ const PUBLIC_NAV_ITEMS = [
   { key: 'dashboard', label: 'Dashboard', href: '/dashboard.html', icon: 'bi-grid-1x2' },
   { key: 'report', label: 'Report an Issue', href: '/report.html', icon: 'bi-file-earmark-plus' },
   { key: 'my-reports', label: 'My Complaints', href: '/my-reports.html', icon: 'bi-list-check' },
+  { key: 'community', label: 'Community Issues', href: '/community.html', icon: 'bi-geo-alt' },
   { key: 'analytics', label: 'Analytics', href: '/stats.html', icon: 'bi-bar-chart' },
 ];
 
@@ -13,8 +14,10 @@ function renderNavLinks(container, user, activeKey) {
   if (!container) return;
   const items =
     user?.role === 'citizen'
-      ? PUBLIC_NAV_ITEMS
-      : PUBLIC_NAV_ITEMS.filter((item) => item.key === 'home');
+      ? PUBLIC_NAV_ITEMS.filter((item) => item.key !== 'analytics')
+      : user?.role === 'admin'
+        ? PUBLIC_NAV_ITEMS.filter((item) => item.key === 'home' || item.key === 'analytics')
+        : PUBLIC_NAV_ITEMS.filter((item) => item.key === 'home');
 
   container.innerHTML = items
     .map((item) => {

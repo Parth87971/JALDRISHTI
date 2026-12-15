@@ -1,21 +1,26 @@
 import { extractApiError } from '../core/api.js';
 import { requireAuthGuard } from '../core/guard.js';
 import { getIssue, getIssueHistory } from '../services/issues.js';
+import { renderSeverityChip, renderStatusBadge } from '../ui/badges.js';
 import { initNavbar } from '../ui/navbar.js';
 import { escapeHtml, qs } from '../utils/dom.js';
 import { formatDateTime } from '../utils/format.js';
+
+function toLabel(value) {
+  return value ? String(value).replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : '—';
+}
 
 function renderIssue(issue) {
   qs('#jd-issue-title').textContent = issue.title || 'Water service complaint';
   qs('#jd-issue-ticket').textContent =
     `${issue.ticketId || 'Ticket unavailable'} · ${formatDateTime(issue.createdAt)}`;
   qs('#jd-issue-information').innerHTML = `
-    <dt class="col-sm-4">Status</dt><dd class="col-sm-8"><span class="jd-badge jd-badge-status-${escapeHtml(issue.status || 'pending')}">${escapeHtml((issue.status || 'pending').replaceAll('_', ' '))}</span></dd>
-    <dt class="col-sm-4">Category</dt><dd class="col-sm-8">${escapeHtml(issue.category || '—')}</dd>
-    <dt class="col-sm-4">Severity</dt><dd class="col-sm-8">${escapeHtml(issue.severity || '—')}</dd>
-    <dt class="col-sm-4">Ward</dt><dd class="col-sm-8">${escapeHtml(issue.wardName || 'Unassigned')}</dd>
-    <dt class="col-sm-4">Address</dt><dd class="col-sm-8">${escapeHtml(issue.address || 'Not provided')}</dd>
-    <dt class="col-sm-4">Updated</dt><dd class="col-sm-8">${escapeHtml(formatDateTime(issue.updatedAt))}</dd>
+    <dt class="col-sm-3">Status</dt><dd class="col-sm-9">${renderStatusBadge(issue.status || 'pending')}</dd>
+    <dt class="col-sm-3">Category</dt><dd class="col-sm-9">${escapeHtml(toLabel(issue.category))}</dd>
+    <dt class="col-sm-3">Severity</dt><dd class="col-sm-9">${renderSeverityChip(issue.severity || 'low')}</dd>
+    <dt class="col-sm-3">Ward</dt><dd class="col-sm-9">${escapeHtml(issue.wardName || 'Unassigned')}</dd>
+    <dt class="col-sm-3">Address</dt><dd class="col-sm-9">${escapeHtml(issue.address || 'Not provided')}</dd>
+    <dt class="col-sm-3">Updated</dt><dd class="col-sm-9">${escapeHtml(formatDateTime(issue.updatedAt))}</dd>
   `;
   qs('#jd-issue-description').innerHTML = `
     <h3 class="h6">Description</h3>
@@ -46,7 +51,7 @@ function renderHistory(history) {
         .map(
           (entry) => `
             <li class="jd-history-item">
-              <div class="fw-semibold">${escapeHtml((entry.toStatus || 'Updated').replaceAll('_', ' '))}</div>
+              <div class="fw-semibold">${escapeHtml(toLabel(entry.toStatus || 'Updated'))}</div>
               <div class="jd-text-xs jd-text-muted">${escapeHtml(formatDateTime(entry.createdAt))}</div>
               ${entry.note ? `<p class="small mb-0 mt-1">${escapeHtml(entry.note)}</p>` : ''}
             </li>
