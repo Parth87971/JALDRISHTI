@@ -534,9 +534,9 @@
 }
 
 .jd-preview-url {
-  font-family: var(--jd-font-mono);
-  font-size: 0.72rem;
-  color: var(--jd-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--jd-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -682,9 +682,9 @@
 }
 
 .jd-preview-url {
-  font-family: var(--jd-font-mono);
-  font-size: 0.72rem;
-  color: var(--jd-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--jd-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

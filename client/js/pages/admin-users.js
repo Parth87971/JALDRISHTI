@@ -1,5 +1,4 @@
 import { extractApiError } from '../core/api.js';
-import { APP_CONFIG } from '../core/config.js';
 import { requireAuthGuard } from '../core/guard.js';
 import * as adminService from '../services/admin.js';
 import { initAdminShell } from '../ui/sidebar.js';
@@ -232,32 +231,12 @@ async function handleTableAction(event) {
   }
 }
 
-async function checkAdminApiHealth() {
-  const pill = qs('#jd-admin-health-pill');
-  try {
-    const response = await fetch(APP_CONFIG.healthEndpoint, {
-      headers: { Accept: 'application/json' },
-    });
-    if (!response.ok) throw new Error('Offline');
-    if (pill) {
-      pill.className = 'jd-badge jd-badge-status-resolved';
-      pill.innerHTML = '<span class="jd-badge-dot" aria-hidden="true"></span>API Healthy';
-    }
-  } catch {
-    if (pill) {
-      pill.className = 'jd-badge jd-badge-sev-high';
-      pill.innerHTML = '<span class="jd-badge-dot" aria-hidden="true"></span>API Offline';
-    }
-  }
-}
-
 async function initAdminUsersPage() {
   const user = await requireAuthGuard({ roles: ['admin'] });
   if (!user) return;
 
   state.actorId = user.id;
   initAdminShell({ activeKey: 'users', pageTitle: 'User Management', user });
-  checkAdminApiHealth();
 
   filterForm?.addEventListener('submit', (event) => {
     event.preventDefault();

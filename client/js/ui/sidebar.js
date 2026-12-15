@@ -1,5 +1,4 @@
 import { logoutUser } from '../core/auth.js';
-import { getServiceHealth } from '../services/health.js';
 import { escapeHtml, qs } from '../utils/dom.js';
 
 const ADMIN_NAV_ITEMS = [
@@ -95,10 +94,6 @@ export function initAdminShell({
             </ul>
 
             <div class="jd-nav-actions">
-              <span id="jd-admin-health-pill" class="jd-badge jd-badge-neutral">
-                <span class="jd-badge-dot" aria-hidden="true"></span>
-                Checking API…
-              </span>
               <a href="/index.html" class="jd-btn jd-btn-ghost jd-btn-sm" title="Open Public Portal">
                 <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
                 <span>Portal</span>
@@ -115,10 +110,6 @@ export function initAdminShell({
           </div>
 
           <div class="d-flex d-lg-none align-items-center gap-2">
-            <span id="jd-admin-health-pill-mobile" class="jd-badge jd-badge-neutral">
-              <span class="jd-badge-dot" aria-hidden="true"></span>
-              API
-            </span>
             <button
               class="jd-icon-btn"
               type="button"
@@ -185,26 +176,5 @@ export function initAdminShell({
         await logoutUser('/admin/login.html');
       });
     });
-
-    const healthPills = [
-      qs('#jd-admin-health-pill', topbarMount),
-      qs('#jd-admin-health-pill-mobile', topbarMount),
-    ].filter(Boolean);
-
-    if (healthPills.length) {
-      getServiceHealth()
-        .then(() => {
-          healthPills.forEach((pill, index) => {
-            pill.className = 'jd-badge jd-badge-status-resolved';
-            pill.innerHTML = `<span class="jd-badge-dot" aria-hidden="true"></span>${index === 0 ? 'API Healthy' : 'Healthy'}`;
-          });
-        })
-        .catch(() => {
-          healthPills.forEach((pill, index) => {
-            pill.className = 'jd-badge jd-badge-sev-high';
-            pill.innerHTML = `<span class="jd-badge-dot" aria-hidden="true"></span>${index === 0 ? 'API Unavailable' : 'Offline'}`;
-          });
-        });
-    }
   }
 }

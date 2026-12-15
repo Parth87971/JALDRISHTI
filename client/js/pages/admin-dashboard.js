@@ -118,22 +118,22 @@ async function loadDashboard() {
 }
 
 async function loadServiceHealth() {
-  const pills = [qs('#jd-admin-health-pill'), qs('#jd-admin-service-pill')].filter(Boolean);
+  const pill = qs('#jd-admin-service-pill');
   const detail = qs('#jd-admin-health-detail');
 
   try {
     const health = await getServiceHealth();
-    pills.forEach((pill) => {
+    if (pill) {
       pill.className = 'jd-badge jd-badge-status-resolved';
-      pill.innerHTML = '<span class="jd-badge-dot" aria-hidden="true"></span>API Healthy';
-    });
-    detail.textContent = `Environment: ${health.environment} · Checked ${formatDateTime(health.timestamp)}`;
+      pill.innerHTML = '<span class="jd-badge-dot" aria-hidden="true"></span>Online';
+    }
+    detail.textContent = `Water service portal connected · Last checked ${formatDateTime(health.timestamp)}`;
   } catch (error) {
-    pills.forEach((pill) => {
+    if (pill) {
       pill.className = 'jd-badge jd-badge-sev-high';
-      pill.innerHTML = '<span class="jd-badge-dot" aria-hidden="true"></span>API Unavailable';
-    });
-    detail.textContent = `Service health could not be verified (${error.message}).`;
+      pill.innerHTML = '<span class="jd-badge-dot" aria-hidden="true"></span>Offline';
+    }
+    detail.textContent = `Portal connection could not be verified (${error.message}).`;
   }
 }
 
